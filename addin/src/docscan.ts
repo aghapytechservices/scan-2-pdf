@@ -3,11 +3,12 @@
  * find the page, straighten it (perspective correction), and even out lighting and shadows.
  * Plain canvas code, no libraries, so the phone page stays light.
  */
+import { findPage } from "./pagefind";
 
 export type Point = { x: number; y: number };
 /** Corners in order: top-left, top-right, bottom-right, bottom-left. */
 export type Quad = [Point, Point, Point, Point];
-export type Look = "document" | "color" | "original";
+export type Look = "document" | "bw" | "color" | "original";
 
 const MAX_PHOTO_EDGE = 2400;
 const MAX_PAGE_EDGE = 2200;
@@ -44,107 +45,32 @@ export function fullQuad(c: HTMLCanvasElement): Quad {
   return [{ x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: h }, { x: 0, y: h }];
 }
 
-/**
- * Finds the page: a page is usually the largest bright, roughly uniform area in the photo.
- * Works on a small copy: Otsu threshold, largest bright region, then its four extreme corners.
- * Falls back to the whole photo when nothing page-like stands out.
- */
-export function detectPage(photo: HTMLCanvasElement): Quad {
-  const W = 320;
-  const scale = W / Math.max(photo.width, photo.height);
-  const w = Math.max(8, Math.round(photo.width * scale)), h = Math.max(8, Math.round(photo.height * scale));
-  const small = canvas(w, h);
-  ctx2d(small).drawImage(photo, 0, 0, w, h);
-  const px = ctx2d(small).getImageData(0, 0, w, h).data;
-
-  const gray = new Uint8Array(w * h);
-  const hist = new Uint32Array(256);
-  for (let i = 0; i < w * h; i++) {
-    const r = px[i * 4], g = px[i * 4 + 1], b = px[i * 4 + 2];
-    // Paper is bright and not very colorful: penalize saturation so a bright wooden desk doesn't win.
-    const max = Math.max(r, g, b), min = Math.min(r, g, b);
-    const v = Math.max(0, Math.round(0.299 * r + 0.587 * g + 0.114 * b - (max - min) * 0.6));
-    gray[i] = v;
-    hist[v]++;
-  }
-
-  // Otsu's threshold
-  let sum = 0;
-  for (let i = 0; i < 256; i++) sum += i * hist[i];
-  let sumB = 0, wB = 0, best = 0, threshold = 128;
-  for (let t = 0; t < 256; t++) {
-    wB += hist[t];
-    if (!wB) continue;
-    const wF = w * h - wB;
-    if (!wF) break;
-    sumB += t * hist[t];
-    const mB = sumB / wB, mF = (sum - sumB) / wF;
-    const between = wB * wF * (mB - mF) ** 2;
-    if (between > best) { best = between; threshold = t; }
-  }
-
-  // Bright mask, closed a little so text on the page doesn't cut it into pieces.
-  let mask: Uint8Array<ArrayBufferLike> = new Uint8Array(w * h);
-  for (let i = 0; i < w * h; i++) mask[i] = gray[i] > threshold ? 1 : 0;
-  mask = morph(morph(mask, w, h, true), w, h, false); // dilate then erode
-
-  // Largest connected bright region
-  const label = new Int32Array(w * h).fill(-1);
-  const stack = new Int32Array(w * h);
-  let bestSize = 0, bestLabel = -1;
-  for (let start = 0, id = 0; start < w * h; start++) {
-    if (!mask[start] || label[start] >= 0) continue;
-    let top = 0, size = 0;
-    stack[top++] = start;
-    label[start] = id;
-    while (top) {
-      const p = stack[--top];
-      size++;
-      const x = p % w, y = (p / w) | 0;
-      const near = [x > 0 ? p - 1 : -1, x < w - 1 ? p + 1 : -1, y > 0 ? p - w : -1, y < h - 1 ? p + w : -1];
-      for (const q of near) {
-        if (q >= 0 && mask[q] && label[q] < 0) { label[q] = id; stack[top++] = q; }
-      }
-    }
-    if (size > bestSize) { bestSize = size; bestLabel = id; }
-    id++;
-  }
-
-  const area = bestSize / (w * h);
-  if (bestLabel < 0 || area < 0.15 || area > 0.97) return fullQuad(photo);
-
-  // Extreme points of the region: smallest/largest x+y and x−y give the four corners.
-  let tl = { x: 0, y: 0, v: Infinity }, br = { x: 0, y: 0, v: -Infinity };
-  let tr = { x: 0, y: 0, v: -Infinity }, bl = { x: 0, y: 0, v: Infinity };
-  for (let p = 0; p < w * h; p++) {
-    if (label[p] !== bestLabel) continue;
-    const x = p % w, y = (p / w) | 0;
-    if (x + y < tl.v) tl = { x, y, v: x + y };
-    if (x + y > br.v) br = { x, y, v: x + y };
-    if (x - y > tr.v) tr = { x, y, v: x - y };
-    if (x - y < bl.v) bl = { x, y, v: x - y };
-  }
-  const up = (p: { x: number; y: number }) => ({ x: (p.x + 0.5) / scale, y: (p.y + 0.5) / scale });
-  const quad: Quad = [up(tl), up(tr), up(br), up(bl)];
-  return quadArea(quad) / (photo.width * photo.height) < 0.12 ? fullQuad(photo) : quad;
+export interface Detection {
+  quad: Quad;
+  /** 0..1, how sure we are this is the page (see pagefind.ts). */
+  confidence: number;
 }
 
-function morph(src: Uint8Array<ArrayBufferLike>, w: number, h: number, dilate: boolean): Uint8Array<ArrayBufferLike> {
-  const out = new Uint8Array(w * h);
-  const r = 2;
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; x++) {
-      let v = dilate ? 0 : 1;
-      for (let dy = -r; dy <= r && v === (dilate ? 0 : 1); dy++)
-        for (let dx = -r; dx <= r; dx++) {
-          const xx = x + dx, yy = y + dy;
-          const s = xx < 0 || yy < 0 || xx >= w || yy >= h ? 0 : src[yy * w + xx];
-          if (dilate && s) { v = 1; break; }
-          if (!dilate && !s) { v = 0; break; }
-        }
-      out[y * w + x] = v;
-    }
-  return out;
+/** Finds the page in a canvas, image or video frame. Null when nothing page-like is there. */
+export function findPageIn(src: HTMLCanvasElement | HTMLVideoElement | HTMLImageElement, longEdge = 360): Detection | null {
+  const sw = src instanceof HTMLVideoElement ? src.videoWidth : src instanceof HTMLImageElement ? src.naturalWidth : src.width;
+  const sh = src instanceof HTMLVideoElement ? src.videoHeight : src instanceof HTMLImageElement ? src.naturalHeight : src.height;
+  if (!sw || !sh) return null;
+  const scale = longEdge / Math.max(sw, sh);
+  const w = Math.max(16, Math.round(sw * scale)), h = Math.max(16, Math.round(sh * scale));
+  const small = canvas(w, h);
+  const g = ctx2d(small);
+  g.drawImage(src, 0, 0, w, h);
+  const found = findPage(g.getImageData(0, 0, w, h).data, w, h);
+  if (!found) return null;
+  const quad = found.corners.map((p) => ({ x: p.x / scale, y: p.y / scale })) as Quad;
+  return { quad, confidence: found.confidence };
+}
+
+/** The page's corners in a photo, or the whole photo when no page is found confidently. */
+export function detectPage(photo: HTMLCanvasElement): Quad {
+  const d = findPageIn(photo, 480);
+  return d && d.confidence >= 0.35 ? d.quad : fullQuad(photo);
 }
 
 export function quadArea(q: Quad): number {
@@ -257,15 +183,33 @@ export function applyLook(page: HTMLCanvasElement, look: Look): HTMLCanvasElemen
 
   const img = ctx2d(out).getImageData(0, 0, w, h);
   const d = img.data;
+
+  if (look === "document" || look === "bw") {
+    // Even out the light, then sharpen (unsharp mask) so small print stays crisp.
+    const g = new Float32Array(w * h);
+    for (let i = 0, j = 0; i < d.length; i += 4, j++) g[j] = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) * (255 / L[i]);
+    const soft = blurGray(g, w, h);
+    for (let i = 0, j = 0; i < d.length; i += 4, j++) {
+      const sharp = g[j] + 0.9 * (g[j] - soft[j]);
+      let c: number;
+      if (look === "document") {
+        // Contrast curve: paper to pure white, ink darker, light marks kept readable.
+        const v = Math.max(0, Math.min(255, ((sharp - 70) / (225 - 70)) * 255));
+        c = 255 * Math.pow(v / 255, 1.6);
+      } else {
+        // Black and white: a soft threshold (a few levels of anti-aliasing keep letter edges smooth).
+        const t = (sharp - 150) / 40;
+        c = t <= 0 ? 0 : t >= 1 ? 255 : 255 * t * t * (3 - 2 * t);
+      }
+      d[i] = d[i + 1] = d[i + 2] = c;
+    }
+    ctx2d(out).putImageData(img, 0, 0);
+    return out;
+  }
+
   for (let i = 0; i < d.length; i += 4) {
     const k = 255 / L[i];
-    if (look === "document") {
-      const g = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) * k;
-      // Contrast curve: paper to pure white, ink darker, light marks kept readable.
-      const v = Math.max(0, Math.min(255, ((g - 70) / (225 - 70)) * 255));
-      const c = 255 * Math.pow(v / 255, 1.6);
-      d[i] = d[i + 1] = d[i + 2] = c;
-    } else {
+    {
       for (let ch = 0; ch < 3; ch++) {
         const v = Math.min(255, d[i + ch] * k * 1.04);
         d[i + ch] = 255 * Math.pow(v / 255, 1.25);
@@ -273,6 +217,23 @@ export function applyLook(page: HTMLCanvasElement, look: Look): HTMLCanvasElemen
     }
   }
   ctx2d(out).putImageData(img, 0, 0);
+  return out;
+}
+
+/** 3×3 box blur of a grayscale image (separable). */
+function blurGray(src: Float32Array, w: number, h: number): Float32Array {
+  const tmp = new Float32Array(w * h), out = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) {
+    const r = y * w;
+    for (let x = 0; x < w; x++) {
+      const a = src[r + Math.max(0, x - 1)], b = src[r + x], c = src[r + Math.min(w - 1, x + 1)];
+      tmp[r + x] = (a + b + c) / 3;
+    }
+  }
+  for (let y = 0; y < h; y++) {
+    const up = Math.max(0, y - 1) * w, dn = Math.min(h - 1, y + 1) * w, r = y * w;
+    for (let x = 0; x < w; x++) out[r + x] = (tmp[up + x] + tmp[r + x] + tmp[dn + x]) / 3;
+  }
   return out;
 }
 
