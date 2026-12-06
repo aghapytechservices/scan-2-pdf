@@ -12,79 +12,150 @@
     <script type="module" src="/src/phone.ts"></script>
   </head>
   <body class="phone">
-    <header class="ph-top">
+    <header id="top" class="ph-top">
       <span class="ph-brand"><img src="/assets/icon-32.png" alt="" width="22" height="22" /> Scan 2 PDF</span>
       <span id="conn" class="ph-conn" data-state="connecting">Connecting…</span>
     </header>
 
-    <!-- Start: take photos, see what's been sent -->
-    <main id="home" class="ph-home" hidden>
-      <h1>Photograph each page</h1>
-      <p class="ph-lead">Pages you send appear in Outlook on your computer, ready to attach as a PDF.</p>
-
-      <label class="ph-primary">
-        <input id="camera" type="file" accept="image/*" capture="environment" />
+    <!-- Start -->
+    <main id="start" class="ph-start" hidden>
+      <div class="ph-hero" aria-hidden="true">
+        <span class="ph-hero-page"><i></i><i></i><i></i><i></i></span>
+        <span class="ph-hero-frame"></span>
+      </div>
+      <h1>Scan pages to Outlook</h1>
+      <p class="ph-lead">Point your camera at a page. It's found, straightened and captured automatically, then you check the pages and send them to your email.</p>
+      <button id="startBtn" type="button" class="ph-primary">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
-        <span id="cameraLabel">Take a photo</span>
-      </label>
+        <span>Start scanning</span>
+      </button>
       <label class="ph-secondary">
         <input id="library" type="file" accept="image/*" multiple />
         Choose from photos
       </label>
-
-      <p class="ph-tip">For the cleanest result, lay the page flat on a darker surface, in even light, and fit the whole page in the picture.</p>
-
-      <section id="sentBox" class="ph-sent" hidden>
-        <h2>Sent to Outlook <span id="sentCount"></span></h2>
-        <ol id="sent"></ol>
-        <button id="doneBtn" type="button" class="ph-done">I'm done</button>
-      </section>
+      <!-- Used when the live camera isn't available: the phone's own camera app -->
+      <input id="nativeCamera" type="file" accept="image/*" capture="environment" />
+      <ul class="ph-tips">
+        <li>Lay the page flat on a darker surface, in good light.</li>
+        <li>Keep the whole page in view. Several pages? Scan them one after another.</li>
+      </ul>
     </main>
 
-    <!-- Editor: the straightened page, its look, corners -->
-    <section id="editor" class="ph-editor" hidden>
+    <!-- Camera -->
+    <section id="camera" class="ph-camera" hidden aria-label="Camera">
+      <video id="video" playsinline muted autoplay></video>
+      <canvas id="overlay" aria-hidden="true"></canvas>
+      <div id="flash" class="ph-flash" aria-hidden="true"></div>
+
+      <div class="ph-cam-top">
+        <button id="camClose" type="button" class="ph-round" aria-label="Close camera">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+        <div class="ph-cam-toggles">
+          <button id="torchBtn" type="button" class="ph-pill" aria-pressed="false" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L5 14h6l-1 8 8-12h-6z" /></svg>
+            Light
+          </button>
+          <button id="autoBtn" type="button" class="ph-pill" aria-pressed="true">Auto</button>
+        </div>
+      </div>
+
+      <p id="camHint" class="ph-cam-hint" role="status" aria-live="polite">Looking for a page…</p>
+
+      <div class="ph-cam-bottom">
+        <button id="stackBtn" type="button" class="ph-stack" aria-label="Review pages" hidden>
+          <img id="stackImg" alt="" />
+          <b id="stackCount">0</b>
+        </button>
+        <button id="shutter" type="button" class="ph-shutter" aria-label="Capture page">
+          <svg viewBox="0 0 72 72" aria-hidden="true">
+            <circle cx="36" cy="36" r="33" class="ring-bg" />
+            <circle id="shutterRing" cx="36" cy="36" r="33" class="ring" />
+          </svg>
+          <span class="ph-shutter-dot"></span>
+        </button>
+        <button id="camDone" type="button" class="ph-cam-done" hidden>Done</button>
+      </div>
+    </section>
+
+    <!-- Review -->
+    <main id="review" class="ph-review" hidden>
+      <div class="ph-review-head">
+        <h1 id="reviewTitle">Your pages</h1>
+        <p class="ph-muted">Tap a page to change its look, rotate it or adjust its edges.</p>
+      </div>
+      <ol id="pages" class="ph-pages"></ol>
+      <div class="ph-review-bar">
+        <button id="addMore" type="button" class="ph-ghost-dark">Add pages</button>
+        <button id="sendBtn" type="button" class="ph-send">Send to Outlook</button>
+      </div>
+    </main>
+
+    <!-- Edit one page -->
+    <section id="editor" class="ph-editor" hidden aria-label="Edit page">
+      <div class="ph-ed-top">
+        <button id="edBack" type="button" class="ph-round" aria-label="Back to pages">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
+        <span id="edTitle">Page 1</span>
+        <button id="edDelete" type="button" class="ph-round danger" aria-label="Delete page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 13h8l1-13M9 7V4h6v3" /></svg>
+        </button>
+      </div>
       <div id="stage" class="ph-stage">
         <canvas id="view"></canvas>
-        <div id="working" class="ph-working" hidden><span></span>Straightening the page…</div>
+        <div id="working" class="ph-working" hidden><span></span>Working…</div>
       </div>
 
       <div id="resultTools" class="ph-tools">
         <div class="ph-looks" role="radiogroup" aria-label="Look">
           <button type="button" data-look="document" aria-pressed="true">Document</button>
+          <button type="button" data-look="bw" aria-pressed="false">B&amp;W</button>
           <button type="button" data-look="color" aria-pressed="false">Color</button>
           <button type="button" data-look="original" aria-pressed="false">Original</button>
         </div>
-        <div class="ph-row">
-          <button id="edgesBtn" type="button" class="ph-ghost">Adjust edges</button>
-          <button id="rotateBtn" type="button" class="ph-ghost">Rotate</button>
+        <div class="ph-row3">
+          <button id="rotateBtn" type="button" class="ph-tool">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7" /><path d="M20 4v7h-7" /></svg>Rotate
+          </button>
+          <button id="edgesBtn" type="button" class="ph-tool">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4" /></svg>Edges
+          </button>
+          <button id="retakeBtn" type="button" class="ph-tool">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>Retake
+          </button>
         </div>
-        <div class="ph-row">
-          <button id="retakeBtn" type="button" class="ph-ghost">Retake</button>
-          <button id="sendBtn" type="button" class="ph-send">Send page</button>
-        </div>
+        <button id="edDone" type="button" class="ph-send">Done</button>
       </div>
 
       <div id="cropTools" class="ph-tools" hidden>
-        <p class="ph-hint">Drag the four corners onto the corners of the page.</p>
+        <p class="ph-hint">Drag the corners onto the corners of the page.</p>
         <div class="ph-row">
-          <button id="wholeBtn" type="button" class="ph-ghost">Use whole photo</button>
-          <button id="applyBtn" type="button" class="ph-send">Done</button>
+          <button id="wholeBtn" type="button" class="ph-ghost">Whole photo</button>
+          <button id="applyBtn" type="button" class="ph-send">Apply</button>
         </div>
       </div>
     </section>
 
+    <!-- Sending -->
+    <main id="sending" class="ph-message" hidden>
+      <h1 id="sendingTitle">Sending to Outlook…</h1>
+      <div class="ph-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="sendingBar"></span></div>
+      <p id="sendingText" class="ph-muted">Page 1 of 1</p>
+    </main>
+
     <!-- Finished -->
     <main id="finished" class="ph-message" hidden>
       <div class="ph-check" aria-hidden="true"></div>
-      <h1>Pages sent</h1>
-      <p id="finishedText">They're in Outlook now. You can close this page.</p>
-      <button id="moreBtn" type="button" class="ph-secondary-btn">Send more pages</button>
+      <h1>Sent to Outlook</h1>
+      <p id="finishedText">Your pages are in Outlook. You can close this page.</p>
+      <button id="moreBtn" type="button" class="ph-secondary-btn">Scan more pages</button>
     </main>
 
     <!-- Problems with the link -->
     <main id="problem" class="ph-message" hidden>
       <h1 id="problemTitle">This code has expired</h1>
-      <p id="problemText">In Outlook, open Scan 2 PDF and choose <b>Scan with phone</b> to show a new QR code.</p>
+      <p id="problemText">In Outlook, open Scan 2 PDF and choose <b>Phone</b> to show a new QR code.</p>
     </main>
 
     <div id="toast" class="ph-toast" role="status" aria-live="polite" hidden></div>

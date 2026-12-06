@@ -150,11 +150,11 @@ export function initPhonePanel(opts: Options) {
         return;
       }
       if (received) {
-        status(`${received} page${received === 1 ? "" : "s"} received. Keep going, or tap “I'm done” on your phone.`, "ok");
+        status(`${received} page${received === 1 ? "" : "s"} received. Scan more on your phone, or close this box when you're done.`, "ok");
         ui.qrBox.classList.add("hidden"); // the phone is clearly connected: give the room to the pages
         ui.steps.classList.add("hidden");
       } else if (state.phoneSeen) {
-        status("Phone connected. Take a photo of the first page.", "ok");
+        status("Phone connected. Scan your pages, then tap Send on the phone.", "ok");
       }
       if (state.expiresIn <= 0) return expired();
     } catch (err) {
