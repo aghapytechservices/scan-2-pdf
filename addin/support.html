@@ -167,7 +167,7 @@
           "name": "No scanner is listed",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "The bridge uses Windows' built-in scanner support (WIA). Make sure the scanner is on and shows up in the Windows Scan app, and install the manufacturer's driver if it doesn't. Then click Retry. If you see \"Demo scanner (sample pages)\", Windows didn't find a real scanner."
+            "text": "The bridge uses Windows' built-in scanner support (WIA), and also finds network all-in-ones that scan without a driver (AirScan, also called eSCL or Mopria); those show as (driverless). Make sure the scanner is on and on the same network, then click Retry. A network scanner still missing? Under Advanced in the panel, type its IP address (printed on its network settings page) and click Add. Otherwise install the manufacturer's driver so it shows in the Windows Scan app. If you see \"Demo scanner (sample pages)\", no real scanner was found."
           }
         },
         {
@@ -395,7 +395,8 @@
             </details>
             <details>
               <summary>No scanner is listed</summary>
-              <p>The bridge uses Windows' built-in scanner support (WIA). Make sure the scanner is on and shows up in the Windows Scan app, and install the manufacturer's driver if it doesn't. Then click <b>Retry</b>. If you see "Demo scanner (sample pages)", Windows didn't find a real scanner.</p>
+              <p>The bridge uses Windows' built-in scanner support (WIA), and also finds network all-in-ones that scan without a driver (AirScan, also called eSCL or Mopria); those show as <b>(driverless)</b>. Make sure the scanner is on and on the same network, then click <b>Retry</b>.</p>
+              <p>A network scanner still missing? Under <b>Advanced</b> in the panel, type its IP address (printed on its network settings page) and click <b>Add</b>. Otherwise install the manufacturer's driver so it shows in the Windows Scan app. If you see "Demo scanner (sample pages)", no real scanner was found.</p>
             </details>
             <details>
               <summary>A scan fails with a scanner error</summary>

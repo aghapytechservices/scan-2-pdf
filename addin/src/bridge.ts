@@ -100,6 +100,15 @@ export class ScanBridge {
     return this.request<{ status: string }>("/store-review", { method: "POST" }, 120000);
   }
 
+  /** Bridge 1.7+: adds a driverless (AirScan/eSCL) network scanner by its IP address. */
+  addNetworkScanner(address: string) {
+    return this.request<ScannerInfo>("/network-scanners", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ address }),
+    }, 30000);
+  }
+
   listScanners() {
     return this.request<ScannerInfo[]>("/scanners", {}, 15000);
   }

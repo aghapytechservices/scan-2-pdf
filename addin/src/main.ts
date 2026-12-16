@@ -881,6 +881,7 @@ async function connect() {
     const health = await bridge.health();
     setBridgeEdition(health.edition, () => bridge.requestStoreReview());
     bridgeCanStop = health.features?.includes("stop") ?? false;
+    document.getElementById("netScanBox")!.classList.toggle("hidden", !health.features?.includes("escl"));
     const updateNote = document.getElementById("updateNote");
     if (updateNote) {
       updateNote.classList.toggle("hidden", !health.updateAvailable);
@@ -1483,6 +1484,29 @@ Office.onReady((info) => {
   });
 
   el.retryBtn.addEventListener("click", connect);
+  const netAddr = document.getElementById("netScanAddr") as HTMLInputElement;
+  const netAdd = document.getElementById("netScanAdd") as HTMLButtonElement;
+  const addNetworkScanner = async () => {
+    const address = netAddr.value.trim();
+    if (!address) return netAddr.focus();
+    netAdd.disabled = true;
+    showMessage("info", `Looking for a scanner at ${address}…`);
+    try {
+      const s = await bridge.addNetworkScanner(address);
+      settings.scannerId = s.id;
+      netAddr.value = "";
+      await connect();
+      el.scanner.value = s.id;
+      saveSettings();
+      showMessage("success", `Added ${s.name}.`);
+    } catch (err) {
+      showMessage("error", err instanceof Error ? err.message : String(err));
+    } finally {
+      netAdd.disabled = false;
+    }
+  };
+  netAdd.addEventListener("click", () => void addNetworkScanner());
+  netAddr.addEventListener("keydown", (e) => e.key === "Enter" && void addNetworkScanner());
   el.scanBtn.addEventListener("click", scan);
   el.attachBtn.addEventListener("click", () => void deliver());
   el.replyBtn.addEventListener("click", () => void deliver(false));

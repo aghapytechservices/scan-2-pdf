@@ -134,10 +134,27 @@ app.Use(async (ctx, next) =>
 
 app.UseCors();
 
-// Real scanners, or the demo scanner when Windows reports none.
+// Real scanners, or the demo scanner when none are found.
+// Driver scanners come from Windows (WIA); driverless network scanners (AirScan/eSCL) are found on the network.
+// A network scanner that Windows already lists through its driver is shown once, as the driver one.
 async Task<IReadOnlyList<ScannerInfo>> ListScannersAsync()
 {
-    var real = await StaRunner.Run(WiaScanner.ListScanners);
+    var esclTask = EsclScanner.ListAsync();
+    var real = (await StaRunner.Run(WiaScanner.ListScanners)).ToList();
+    try
+    {
+        var keys = real.Select(r => EsclScanner.ModelKey(r.Name)).Where(k => k.Length > 0).ToList();
+        foreach (var d in await esclTask)
+        {
+            var key = EsclScanner.ModelKey(d.Name);
+            if (key.Length > 0 && keys.Any(k => k.Contains(key) || key.Contains(k))) continue;
+            real.Add(d.Info with { Name = d.Name + " (driverless)" });
+        }
+    }
+    catch (Exception ex)
+    {
+        AppLog.Write("Listing network scanners failed", ex);
+    }
     return real.Count > 0 ? real : [DemoScanner.Info];
 }
 
@@ -197,7 +214,7 @@ app.MapGet("/health", () => Results.Ok(new
     ok = true,
     version = TrayApp.Version,
     edition = AppPaths.IsPackaged ? "store" : "standalone",
-    features = new[] { "stop" }, // what this bridge supports, so the add-in shows only what works
+    features = new[] { "stop", "escl" }, // what this bridge supports, so the add-in shows only what works
     updateAvailable = Updater.Available?.Display  // standalone only: newer release found by the update check
 }));
 
@@ -215,6 +232,19 @@ app.MapGet("/scan/progress", () => Results.Ok(ScanProgress.Snapshot()));
 
 // Stop the scan in progress. Pages scanned so far are returned by the /scan request that's running.
 app.MapPost("/scan/cancel", () => Results.Ok(new { ok = true, stopping = ScanProgress.RequestStop() }));
+
+// Add a driverless network scanner by address, for networks where it isn't found automatically.
+app.MapPost("/network-scanners", async (AddScannerRequest body) =>
+{
+    try
+    {
+        var d = await EsclScanner.AddAsync(body.Address ?? "");
+        return Results.Ok(d.Info with { Name = d.Name + " (driverless)" });
+    }
+    catch (ScanException ex) { return Results.Problem(ex.Message, statusCode: ex.StatusCode); }
+});
+app.MapPost("/network-scanners/remove", (RemoveScannerRequest body) =>
+    Results.Ok(new { removed = EsclScanner.Remove(body.Id ?? "") }));
 
 app.MapGet("/scanners", async () =>
 {
@@ -238,6 +268,10 @@ app.MapPost("/scan", async (ScanRequest req) =>
         if (req.DeviceId == DemoScanner.Id)
         {
             result = await Task.Run(() => DemoScanner.Scan(req, maxPages));
+        }
+        else if (req.DeviceId?.StartsWith(EsclScanner.IdPrefix) == true)
+        {
+            result = await EsclScanner.ScanAsync(req, maxPages);
         }
         else if (req.Source != ScanSource.Flatbed && feederEngine != "wia")
         {
@@ -328,3 +362,6 @@ await TrayApp.RunAsync(statusUrl, showStartupBalloon: !background);
 
 AppLog.Write("Stopping (exit from tray)");
 await app.StopAsync(TimeSpan.FromSeconds(5));
+
+record AddScannerRequest(string? Address);
+record RemoveScannerRequest(string? Id);

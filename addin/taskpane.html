@@ -238,6 +238,13 @@
       <details class="text-[11px] text-slate-500">
         <summary class="cursor-pointer select-none hover:text-slate-700">Advanced</summary>
         <div class="mt-1.5 space-y-1.5">
+          <div id="netScanBox" class="hidden">
+            <span>Network scanner not listed? Add it by IP address (works without a driver on most network all-in-ones):</span>
+            <div class="mt-0.5 flex gap-1">
+              <input id="netScanAddr" placeholder="192.168.1.40" class="min-w-0 flex-1 rounded border border-slate-300 px-2 py-1" />
+              <button id="netScanAdd" type="button" class="rounded border border-slate-300 bg-white px-2 py-1 font-semibold text-slate-700 hover:border-blue-700 disabled:opacity-50">Add</button>
+            </div>
+          </div>
           <label class="block">
             <span>Scan bridge URL</span>
             <input id="bridgeUrl" class="mt-0.5 w-full rounded border border-slate-300 px-2 py-1" />
