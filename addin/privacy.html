@@ -87,7 +87,7 @@
       <section class="page-head">
         <div class="wrap">
           <h1>Privacy Policy</h1>
-          <p class="meta">Last updated: November 18, 2026</p>
+          <p class="meta">Last updated: December 15, 2026</p>
         </div>
       </section>
       <section class="section section-tight">
@@ -114,9 +114,16 @@
           service it uses (Upstash, through Vercel), only ever hold the encrypted data. Each page is deleted as soon as
           the add-in receives it; anything left over, and the code itself, is deleted automatically after 15 minutes.
           We don't keep copies, logs of your images, or any link between a code and you.</li>
-        <li><b>Your email.</b> The add-in only adds attachments to the message you are composing. It does not read
-          your message contents, recipients, mailbox, or contacts.</li>
-        <li><b>Settings.</b> Your scan preferences (scanner, resolution, color, paper size, output format) are stored
+        <li><b>Text recognition, blacking out and signatures.</b> Reading the text on pages (for searchable PDFs,
+          file name suggestions and the private-details check), blacking things out, and adding a signature all happen
+          in the add-in on your computer, or in the phone page on your phone. The text-recognition engine is downloaded
+          from this website; your pages are not uploaded to it or anywhere else. Your signature is saved only in your
+          browser's local storage on that device, so you can reuse it, and is never sent to us.</li>
+        <li><b>Your email.</b> The add-in adds attachments to the message you are composing, or opens a reply with them
+          attached when you use <b>Scan &amp; reply</b> on a message you received. It reads the subject of the message
+          you're writing only to check whether it's empty before offering to fill it in. It does not read your message
+          contents, recipients, mailbox, or contacts.</li>
+        <li><b>Settings.</b> Your scan preferences and presets (scanner, resolution, color, paper size, output format, options) are stored
           in your browser's local storage on your device. They are not sent to us.</li>
         <li><b>Bridge log.</b> The bridge keeps a small log file on your PC
           (<code>%LOCALAPPDATA%\Scan2PdfBridge\logs</code>) with technical events such as "scan started" and error

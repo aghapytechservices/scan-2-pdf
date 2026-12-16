@@ -3,6 +3,7 @@ import "@fontsource/atkinson-hyperlegible/700.css";
 import "./phone.css";
 import { applyLook, findPageIn, fullQuad, loadPhoto, rotate90, straighten, toJpeg, type Look, type Point, type Quad } from "./docscan";
 import { parseLink, ping, PhoneApiError, sendPage, type PhoneLink } from "./phonelink";
+import { createSignaturePad, type SignaturePad } from "./sigpad";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -44,6 +45,19 @@ const ui = {
   rotateBtn: $<HTMLButtonElement>("rotateBtn"),
   edgesBtn: $<HTMLButtonElement>("edgesBtn"),
   retakeBtn: $<HTMLButtonElement>("retakeBtn"),
+  signBtn: $<HTMLButtonElement>("signBtn"),
+  placeTools: $("placeTools"),
+  sigBox: $("sigBox"),
+  sigImg: $<HTMLImageElement>("sigImg"),
+  sigGrip: $("sigGrip"),
+  sigRemove: $<HTMLButtonElement>("sigRemove"),
+  sigPlaced: $<HTMLButtonElement>("sigPlaced"),
+  sigRedraw: $<HTMLButtonElement>("sigRedraw"),
+  sigSheet: $("sigSheet"),
+  sigPad: $<HTMLCanvasElement>("sigPad"),
+  sigPadClear: $<HTMLButtonElement>("sigPadClear"),
+  sigPadCancel: $<HTMLButtonElement>("sigPadCancel"),
+  sigPadOk: $<HTMLButtonElement>("sigPadOk"),
   edDone: $<HTMLButtonElement>("edDone"),
   wholeBtn: $<HTMLButtonElement>("wholeBtn"),
   applyBtn: $<HTMLButtonElement>("applyBtn"),
@@ -130,10 +144,22 @@ interface Page {
   quad: Quad; // page corners in the photo
   look: Look;
   turns: number;
+  /** A signature on the finished page, as fractions of its width and height. */
+  sig?: Signature;
   result: Blob | null; // the finished page (JPEG) that gets sent
   thumb: string;
   busy: boolean;
 }
+interface Signature {
+  src: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** Clockwise degrees: the signature turns with the page. */
+  turn: number;
+}
+
 const pages: Page[] = [];
 let nextId = 1;
 let lastLook: Look = "document";
@@ -172,14 +198,43 @@ async function renderPage(page: Page, photo?: HTMLCanvasElement): Promise<HTMLCa
   paintReview();
   await nextFrame();
   const src = photo ?? (await loadPhoto(page.photo));
-  let out = applyLook(straighten(src, page.quad), page.look);
-  for (let i = 0; i < page.turns; i++) out = rotate90(out);
+  const out = await compose(page, src);
   page.result = await toJpeg(out, page.look === "color" || page.look === "original" ? 0.82 : 0.78);
   page.thumb = thumbnail(out);
   page.busy = false;
   paintReview();
   updateStack();
   return out;
+}
+
+/** The finished page: straightened, with its look, turned, and signed. */
+async function compose(page: Page, photo: HTMLCanvasElement, withSig = true): Promise<HTMLCanvasElement> {
+  let out = applyLook(straighten(photo, page.quad), page.look);
+  for (let i = 0; i < page.turns; i++) out = rotate90(out);
+  if (withSig && page.sig) await drawSignature(out, page.sig);
+  return out;
+}
+
+function loadImg(src: string): Promise<HTMLImageElement> {
+  return new Promise((res, rej) => {
+    const i = new Image();
+    i.onload = () => res(i);
+    i.onerror = () => rej(new Error("Couldn't read the signature."));
+    i.src = src;
+  });
+}
+
+async function drawSignature(c: HTMLCanvasElement, s: Signature) {
+  const img = await loadImg(s.src);
+  const g = c.getContext("2d")!;
+  const bw = s.w * c.width;
+  const bh = s.h * c.height;
+  g.save();
+  g.translate(s.x * c.width + bw / 2, s.y * c.height + bh / 2);
+  g.rotate((s.turn * Math.PI) / 180);
+  const [iw, ih] = s.turn % 180 ? [bh, bw] : [bw, bh];
+  g.drawImage(img, -iw / 2, -ih / 2, iw, ih);
+  g.restore();
 }
 
 function thumbnail(c: HTMLCanvasElement): string {
@@ -587,9 +642,7 @@ async function redraw(save = true) {
     ? await enqueue(() => renderPage(page, editPhoto!))
     : await (async () => {
         await nextFrame();
-        let o = applyLook(straighten(editPhoto!, page.quad), page.look);
-        for (let i = 0; i < page.turns; i++) o = rotate90(o);
-        return o;
+        return compose(page, editPhoto!, placing === null);
       })();
   if (editing !== page) return;
   ui.view.className = "";
@@ -604,12 +657,18 @@ function setLooks(look: Look) {
   for (const b of ui.resultTools.querySelectorAll<HTMLButtonElement>("[data-look]")) b.setAttribute("aria-pressed", String(b.dataset.look === look));
 }
 
-function setMode(mode: "result" | "crop") {
+function setMode(mode: "result" | "crop" | "place") {
   ui.resultTools.hidden = mode !== "result";
   ui.cropTools.hidden = mode !== "crop";
+  ui.placeTools.hidden = mode !== "place";
+  if (mode !== "place") {
+    placing = null;
+    ui.sigBox.hidden = true;
+  }
 }
 
 function closeEditor() {
+  setMode("result");
   editing = null;
   editPhoto = null;
   cropQuad = null;
@@ -627,6 +686,12 @@ for (const b of ui.resultTools.querySelectorAll<HTMLButtonElement>("[data-look]"
 ui.rotateBtn.addEventListener("click", () => {
   if (!editing) return;
   editing.turns = (editing.turns + 1) % 4;
+  const s = editing.sig;
+  if (s) {
+    // Keep it on the same spot of the page: a quarter turn clockwise.
+    const { x, y, w, h } = s;
+    Object.assign(s, { x: 1 - y - h, y: x, w: h, h: w, turn: (s.turn + 90) % 360 });
+  }
   void redraw();
 });
 ui.retakeBtn.addEventListener("click", () => {
@@ -645,6 +710,134 @@ ui.edDelete.addEventListener("click", () => {
 });
 ui.edDone.addEventListener("click", closeEditor);
 ui.edBack.addEventListener("click", closeEditor);
+
+// ---------- signature ----------
+
+const SIGNATURE_KEY = "scan2pdf-signature";
+let placing: Signature | null = null;
+let pad: SignaturePad | null = null;
+
+function savedSignature(): { src: string; aspect: number } | null {
+  try {
+    return JSON.parse(localStorage.getItem(SIGNATURE_KEY) ?? "null");
+  } catch {
+    return null;
+  }
+}
+
+ui.signBtn.addEventListener("click", () => {
+  if (!editing) return;
+  if (editing.sig || savedSignature()) void startPlacing();
+  else openPad();
+});
+
+function openPad() {
+  ui.sigSheet.hidden = false;
+  pad ??= createSignaturePad(ui.sigPad, () => (ui.sigPadOk.disabled = !!pad?.isEmpty()));
+  pad.clear();
+}
+ui.sigPadClear.addEventListener("click", () => pad?.clear());
+ui.sigPadCancel.addEventListener("click", () => (ui.sigSheet.hidden = true));
+ui.sigPadOk.addEventListener("click", () => {
+  const sig = pad?.toPng();
+  ui.sigSheet.hidden = true;
+  if (!sig || !editing) return;
+  try {
+    localStorage.setItem(SIGNATURE_KEY, JSON.stringify(sig));
+  } catch {
+    /* used now, just not remembered */
+  }
+  if (editing.sig) editing.sig = undefined; // replaced by the new one
+  void startPlacing();
+});
+ui.sigRedraw.addEventListener("click", openPad);
+
+/** Shows the page without its signature, with the signature as a box to drag. */
+async function startPlacing() {
+  if (!editing || !editPhoto) return;
+  const saved = savedSignature();
+  const existing = editing.sig;
+  if (!existing && !saved) return openPad();
+  setMode("place");
+  placing = existing ? { ...existing } : { src: saved!.src, x: 0, y: 0, w: 0, h: 0, turn: 0 };
+  await redraw(false); // draws the page without the signature (placing is set)
+  if (!placing) return;
+  if (!existing) {
+    const r = ui.view.getBoundingClientRect();
+    const w = 0.42;
+    const h = (w * r.width) / r.height / saved!.aspect;
+    Object.assign(placing, { w, h, x: 0.55 - w / 2, y: Math.min(1 - h, 0.8 - h / 2) });
+  }
+  ui.sigImg.src = placing.src;
+  ui.sigBox.hidden = false;
+  layoutSig();
+}
+
+function layoutSig() {
+  if (!placing) return;
+  const stage = ui.stage.getBoundingClientRect();
+  const r = ui.view.getBoundingClientRect();
+  const bw = placing.w * r.width;
+  const bh = placing.h * r.height;
+  Object.assign(ui.sigBox.style, {
+    left: `${r.left - stage.left + placing.x * r.width}px`,
+    top: `${r.top - stage.top + placing.y * r.height}px`,
+    width: `${bw}px`,
+    height: `${bh}px`,
+  });
+  const [iw, ih] = placing.turn % 180 ? [bh, bw] : [bw, bh];
+  Object.assign(ui.sigImg.style, { width: `${iw}px`, height: `${ih}px`, transform: `translate(-50%, -50%) rotate(${placing.turn}deg)` });
+}
+window.addEventListener("resize", layoutSig);
+
+ui.sigBox.addEventListener("pointerdown", (e) => {
+  if (!placing) return;
+  e.preventDefault();
+  const resizing = e.target === ui.sigGrip;
+  const r = ui.view.getBoundingClientRect();
+  const start = { x: e.clientX, y: e.clientY };
+  const orig = { ...placing };
+  const aspect = (orig.w * r.width) / (orig.h * r.height);
+  ui.sigBox.setPointerCapture(e.pointerId);
+  const move = (ev: PointerEvent) => {
+    if (!placing) return;
+    const dx = (ev.clientX - start.x) / r.width;
+    const dy = (ev.clientY - start.y) / r.height;
+    if (resizing) {
+      placing.w = Math.max(0.08, Math.min(1 - placing.x, orig.w + dx));
+      placing.h = (placing.w * r.width) / aspect / r.height;
+      if (placing.y + placing.h > 1) {
+        placing.h = 1 - placing.y;
+        placing.w = (placing.h * r.height * aspect) / r.width;
+      }
+    } else {
+      placing.x = Math.max(0, Math.min(1 - placing.w, orig.x + dx));
+      placing.y = Math.max(0, Math.min(1 - placing.h, orig.y + dy));
+    }
+    layoutSig();
+  };
+  const up = () => {
+    ui.sigBox.removeEventListener("pointermove", move);
+    ui.sigBox.removeEventListener("pointerup", up);
+    ui.sigBox.removeEventListener("pointercancel", up);
+  };
+  ui.sigBox.addEventListener("pointermove", move);
+  ui.sigBox.addEventListener("pointerup", up);
+  ui.sigBox.addEventListener("pointercancel", up);
+});
+
+ui.sigPlaced.addEventListener("click", () => {
+  if (!editing || !placing) return;
+  editing.sig = placing;
+  setMode("result");
+  void redraw();
+});
+ui.sigRemove.addEventListener("click", () => {
+  if (!editing) return;
+  editing.sig = undefined;
+  setMode("result");
+  void redraw();
+});
 
 // ---------- adjust edges ----------
 

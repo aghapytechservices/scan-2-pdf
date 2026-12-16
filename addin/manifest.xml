@@ -9,11 +9,11 @@
            xmlns:mailappor="http://schemas.microsoft.com/office/mailappversionoverrides/1.0"
            xsi:type="MailApp">
   <Id>daf2cc63-4bd4-4b33-9b75-85f39792fa96</Id>
-  <Version>1.1.0.0</Version>
+  <Version>1.2.0.0</Version>
   <ProviderName>Aghapy Tech Services</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="Scan 2 PDF"/>
-  <Description DefaultValue="Scan documents from a local scanner and attach them to the email as a PDF."/>
+  <Description DefaultValue="Scan documents from a local scanner or your phone and attach them to the email, or a reply, as a searchable PDF."/>
   <IconUrl DefaultValue="https://localhost:3000/assets/icon-64.png"/>
   <HighResolutionIconUrl DefaultValue="https://localhost:3000/assets/icon-128.png"/>
   <SupportUrl DefaultValue="https://localhost:3000/support.html"/>
@@ -34,10 +34,17 @@
         <SourceLocation DefaultValue="https://localhost:3000/taskpane.html"/>
       </DesktopSettings>
     </Form>
+    <Form xsi:type="ItemRead">
+      <DesktopSettings>
+        <SourceLocation DefaultValue="https://localhost:3000/taskpane.html"/>
+        <RequestedHeight>250</RequestedHeight>
+      </DesktopSettings>
+    </Form>
   </FormSettings>
   <Permissions>ReadWriteItem</Permissions>
   <Rule xsi:type="RuleCollection" Mode="Or">
     <Rule xsi:type="ItemIs" ItemType="Message" FormType="Edit"/>
+    <Rule xsi:type="ItemIs" ItemType="Message" FormType="Read"/>
   </Rule>
   <DisableEntityHighlighting>false</DisableEntityHighlighting>
 
@@ -76,6 +83,30 @@
                 </Group>
               </OfficeTab>
             </ExtensionPoint>
+
+            <!-- Button on the ribbon of a RECEIVED message: scan, then reply with the pages attached -->
+            <ExtensionPoint xsi:type="MessageReadCommandSurface">
+              <OfficeTab id="TabDefault">
+                <Group id="scan2pdfReadGroup">
+                  <Label resid="Group.Label"/>
+                  <Control xsi:type="Button" id="scan2pdfReplyButton">
+                    <Label resid="Reply.Label"/>
+                    <Supertip>
+                      <Title resid="Reply.Label"/>
+                      <Description resid="Reply.Tooltip"/>
+                    </Supertip>
+                    <Icon>
+                      <bt:Image size="16" resid="Icon.16"/>
+                      <bt:Image size="32" resid="Icon.32"/>
+                      <bt:Image size="80" resid="Icon.80"/>
+                    </Icon>
+                    <Action xsi:type="ShowTaskpane">
+                      <SourceLocation resid="Taskpane.Url"/>
+                    </Action>
+                  </Control>
+                </Group>
+              </OfficeTab>
+            </ExtensionPoint>
           </DesktopFormFactor>
         </Host>
       </Hosts>
@@ -93,9 +124,11 @@
         <bt:ShortStrings>
           <bt:String id="Group.Label" DefaultValue="Scan 2 PDF"/>
           <bt:String id="Scan.Label" DefaultValue="Scan to PDF"/>
+          <bt:String id="Reply.Label" DefaultValue="Scan &amp; reply"/>
         </bt:ShortStrings>
         <bt:LongStrings>
           <bt:String id="Scan.Tooltip" DefaultValue="Scan pages from your scanner and attach them to this email as a single PDF."/>
+          <bt:String id="Reply.Tooltip" DefaultValue="Scan pages from your scanner or phone and reply to this email with them attached as a PDF."/>
         </bt:LongStrings>
       </Resources>
     </VersionOverrides>
