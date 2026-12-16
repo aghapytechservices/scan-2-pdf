@@ -278,13 +278,41 @@
 .mini { aspect-ratio: 3 / 4; border: 1px solid var(--rule); border-radius: 6px; background: #fff; padding: 16% 12%; display: flex; flex-direction: column; gap: 10%; }
 .mini .ln { height: 4px; background: #d6deea; }
 
+/* ---------- Private details check ---------- */
+.redact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
+.redact-demo { position: relative; margin: 0; min-height: 440px; }
+.form-sheet {
+  position: absolute; left: 0; top: 0; width: 66%; aspect-ratio: 8.5 / 10;
+  background: #fff; border-radius: 4px; padding: 7% 8%;
+  box-shadow: 0 1px 2px rgba(14, 27, 54, 0.08), 0 18px 40px -18px rgba(14, 27, 54, 0.35);
+  transform: rotate(2deg); display: flex; flex-direction: column; gap: 4.5%;
+}
+.form-title { font-family: var(--display); font-weight: 700; font-stretch: 85%; font-size: clamp(0.85rem, 1.5vw, 1.1rem); margin-bottom: 3% !important; }
+.form-row { display: grid; grid-template-columns: 34% 1fr; align-items: center; gap: 4%; border-bottom: 1px solid #e7ecf4; padding-bottom: 2.5%; font-size: clamp(0.7rem, 1.1vw, 0.88rem); }
+.form-row .k { color: var(--steel); }
+.form-row .v { color: var(--ink); font-weight: 700; }
+.form-row .bar { display: block; height: 0.95em; width: 62%; background: #0b1220; border-radius: 1px; }
+.form-row .bar.short { width: 46%; }
+.form-row .bar.long { width: 88%; }
+.form-sheet .ln { margin-top: 1%; }
+.found-card {
+  position: absolute; right: 0; bottom: 6%; width: min(260px, 52%);
+  background: #fff; border: 1px solid var(--rule); border-radius: 14px; padding: 1rem 1.1rem 1.1rem;
+  box-shadow: 0 24px 50px -18px rgba(14, 27, 54, 0.35); font-size: 0.88rem;
+}
+.found-title { font-weight: 700; font-size: 0.98rem; }
+.found-card ul { margin: 0.5rem 0 0.85rem; padding-left: 1.1rem; color: #2a3956; }
+.found-card li { margin: 0.15rem 0; }
+.found-btn { display: block; text-align: center; background: var(--ink); color: #fff; font-weight: 700; border-radius: 8px; padding: 0.55rem 0.5rem; font-size: 0.82rem; }
+
 /* Privacy: two routes */
 .flows { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
 .flows .flow { gap: 1.9rem; }
 .flows .flow-node { font-size: 0.98rem; }
 
 @media (max-width: 900px) {
-  .hero-grid, .privacy-grid, .faq-wrap, .phone-grid { grid-template-columns: 1fr; }
+  .hero-grid, .privacy-grid, .faq-wrap, .phone-grid, .redact-grid { grid-template-columns: 1fr; }
+  .redact-demo { min-height: 0; aspect-ratio: 1 / 0.9; max-width: 520px; width: 100%; }
   .phone-demo { min-height: 0; aspect-ratio: 1 / 0.92; max-width: 520px; width: 100%; }
   .demo { min-height: 0; aspect-ratio: 1 / 0.95; max-width: 520px; width: 100%; }
   .get-grid { grid-template-columns: 1fr; }

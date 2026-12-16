@@ -26,8 +26,9 @@ const SITE = "https://scan2pdf.aghapyts.com";
 document.getElementById("share-email")?.addEventListener("click", () => {
   const subject = "A free way to scan straight into Outlook";
   const body =
-    "Hi,\n\nScan 2 PDF adds a Scan button to Outlook, so a page or a whole stack from the scanner goes straight " +
-    "into the email as one PDF. It's free:\n\n" + SITE + "\n";
+    "Hi,\n\nScan 2 PDF adds a Scan button to Outlook, so a page or a whole stack from the scanner (or your phone) goes " +
+    "straight into the email as one searchable PDF. It can even black out Social Security and account numbers before " +
+    "you send. It's free:\n\n" + SITE + "\n";
   window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 });
 const copyBtn = document.getElementById("share-copy");
