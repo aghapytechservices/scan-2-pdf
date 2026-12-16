@@ -194,6 +194,22 @@ body.dark .ph-conn { color: #b8c4da; }
 .ph-tools { padding: 12px 16px calc(env(safe-area-inset-bottom) + 16px); background: var(--navy-2); display: grid; gap: 12px; }
 .ph-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .ph-row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ph-row4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.ph-link { justify-self: center; border: 0; background: none; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; padding: 6px; }
+
+/* Signature: placed over the page in the editor */
+.ph-sigbox { position: absolute; outline: 2px dashed var(--beam); outline-offset: 2px; touch-action: none; }
+.ph-sigbox img { position: absolute; left: 50%; top: 50%; max-width: none; pointer-events: none; user-select: none; }
+.ph-siggrip { position: absolute; right: -14px; bottom: -14px; width: 28px; height: 28px; border-radius: 50%; background: var(--beam); border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+
+/* Signature pad sheet */
+.ph-sheet { position: fixed; inset: 0; z-index: 30; display: flex; align-items: flex-end; background: rgba(6, 14, 30, 0.6); }
+.ph-sheet-card { width: 100%; background: #fff; color: var(--ink); border-radius: 20px 20px 0 0; padding: 16px 16px calc(env(safe-area-inset-bottom) + 16px); display: grid; gap: 10px; }
+.ph-sheet-head { display: flex; align-items: center; justify-content: space-between; }
+.ph-sheet-head p { margin: 0; font-size: 18px; font-weight: 700; }
+.ph-sigpad { width: 100%; height: 200px; border-radius: 14px; border: 2px dashed #cbd5e1; background: #f8fafc; }
+.ph-sheet-note { margin: 0; font-size: 13px; color: var(--ink-soft); }
+.ph-ghost-light { min-height: 54px; border-radius: 14px; border: 1px solid #cbd5e1; background: #fff; color: var(--ink); font-weight: 700; }
 .ph-looks { display: grid; grid-template-columns: repeat(4, 1fr); padding: 4px; gap: 4px; border-radius: 12px; background: rgba(255, 255, 255, 0.08); }
 .ph-looks button { min-height: 40px; border: 0; border-radius: 9px; background: transparent; color: #cbd5e1; font-weight: 700; font-size: 14px; }
 .ph-looks button[aria-pressed="true"] { background: #fff; color: var(--ink); }

@@ -1,7 +1,7 @@
 import { defineConfig, type Plugin } from "vite";
 import tailwindcss from "@tailwindcss/vite";
 import { resolve } from "node:path";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 
 // Dev certs created by `npm run certs` (office-addin-dev-certs). Outlook requires HTTPS.
@@ -40,6 +40,28 @@ function manifestPlugin(): Plugin {
   };
 }
 
+/**
+ * Text recognition runs in the browser with tesseract.js. Its worker, engine and English data are
+ * served from this site (/ocr/) rather than a CDN, so scans never leave the computer and nothing
+ * else is contacted. Copied from node_modules into public/ocr (git-ignored) for dev and build.
+ */
+function ocrAssetsPlugin(): Plugin {
+  const files: [string, string][] = [
+    ["tesseract.js/dist/worker.min.js", "worker.min.js"],
+    ["tesseract.js-core/tesseract-core-simd-lstm.wasm.js", "tesseract-core-simd-lstm.wasm.js"],
+    ["tesseract.js-core/tesseract-core-lstm.wasm.js", "tesseract-core-lstm.wasm.js"],
+    ["@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz", "eng.traineddata.gz"],
+  ];
+  return {
+    name: "ocr-assets",
+    buildStart() {
+      const out = resolve(__dirname, "public/ocr");
+      mkdirSync(out, { recursive: true });
+      for (const [from, to] of files) copyFileSync(resolve(__dirname, "node_modules", from), resolve(out, to));
+    },
+  };
+}
+
 /** Public pages: preload the main (latin) font files so text renders sooner. Skips the add-in's own pages. */
 function preloadFontsPlugin(): Plugin {
   return {
@@ -68,7 +90,7 @@ function preloadFontsPlugin(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [tailwindcss(), manifestPlugin(), preloadFontsPlugin()],
+  plugins: [ocrAssetsPlugin(), tailwindcss(), manifestPlugin(), preloadFontsPlugin()],
   server: { port: 3000, strictPort: true, https },
   preview: { port: 3000, strictPort: true, https },
   build: {

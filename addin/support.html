@@ -76,6 +76,70 @@
       "mainEntity": [
         {
           "@type": "Question",
+          "name": "Make the PDF searchable",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Turn on Searchable text under Options. The words on each page are recognized on your computer and added as an invisible layer, so you and the person you send it to can search the PDF and copy text from it. Nothing is uploaded to do this. English text reads best."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Black out Social Security, card and account numbers",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "With Check for private details on, Scan 2 PDF looks for Social Security numbers, card numbers, bank account and routing numbers, IBANs, dates of birth, and license or passport numbers before attaching, and offers to black them out. To do it yourself, click a page, choose Black out and drag over anything you want hidden. Find private looks on that page only. Blacked-out parts are removed from the picture and from the searchable text, not just covered. On a page from an existing PDF, that page becomes a picture so the hidden text is really gone."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Sign a page",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Click the page, choose Sign and sign with your mouse, pen or finger. Drag the signature into place and drag its corner to resize it. Your signature is kept on that computer for next time. On the phone, open a page on the review screen and tap Sign. This adds a picture of your signature, not a certified digital signature."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Get a better file name than Scan_2026-…",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "With Suggest a file name on, Scan 2 PDF reads the first page and suggests a name such as Invoice 10482 - Acme Supply - 2026-12-10. Click Use. If the email has no subject yet, it fills in a matching subject too."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Scan both sides with a one-sided feeder",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Choose Feeder, 2-sided by flipping the stack and scan. When the fronts are done, turn the whole stack over without reordering it, put it back in the feeder and click Scan back sides. The pages are put in the right order, and blank backs are removed if Remove blank pages is on."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Scan an ID card or insurance card",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Choose ID card, both sides on one page. Put the card on the glass, scan, turn it over in the same spot and click Scan back of card. Both sides go on one Letter page at their real size."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Keep attachments under a size limit",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Pick a Size limit under Options. If the file comes out bigger, Scan 2 PDF lowers the quality step by step until it fits, and tells you if it can't."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Save my settings for different jobs",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The Preset list at the top has ready-made settings for documents, feeder stacks, receipts, color and ID cards. Choose Save current settings as a preset to keep your own."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "The panel says \"Scanner service not reachable\"",
           "acceptedAnswer": {
             "@type": "Answer",
@@ -95,7 +159,7 @@
           "name": "I can't find the Scan to PDF button in Outlook",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "The button appears only while you're writing an email: a new message, reply or forward. In new Outlook and Outlook on the web, it may be under the Apps button on the message toolbar. Still missing? Check that Scan 2 PDF is listed under My add-ins at aka.ms/olksideload."
+            "text": "Scan to PDF appears while you're writing an email: a new message, reply or forward. On an email you received, look for Scan & reply. In new Outlook and Outlook on the web, it may be under the Apps button on the message toolbar. Still missing? Check that Scan 2 PDF is listed under My add-ins at aka.ms/olksideload."
           }
         },
         {
@@ -103,7 +167,7 @@
           "name": "No scanner is listed",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "The bridge uses Windows' built-in scanner support (WIA). Make sure the scanner is on and shows up in the Windows Scan app, and install the manufacturer's driver if it doesn't. Then click Retry. If you see \"Demo scanner (sample pages)\", Windows didn't find a real scanner."
+            "text": "The bridge uses Windows' built-in scanner support (WIA), and also finds network all-in-ones that scan without a driver (AirScan, also called eSCL or Mopria); those show as (driverless). Make sure the scanner is on and on the same network, then click Retry. A network scanner still missing? Under Advanced in the panel, type its IP address (printed on its network settings page) and click Add. Otherwise install the manufacturer's driver so it shows in the Windows Scan app. If you see \"Demo scanner (sample pages)\", no real scanner was found."
           }
         },
         {
@@ -127,7 +191,7 @@
           "name": "The attachment is too large",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Use 150 dpi, grayscale, or a lower JPEG quality under Advanced in the panel. The panel warns you before attaching anything over 20 MB."
+            "text": "Pick a Size limit under Options and Scan 2 PDF shrinks the file to fit. You can also use 150 dpi, grayscale, or a lower JPEG quality under Advanced."
           }
         },
         {
@@ -168,22 +232,6 @@
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "Yes. Add PDFs, JPGs or PNGs with the File button or by dragging them onto the panel. Reorder, rotate or remove pages, then attach them as one PDF. PDF pages keep their original quality."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Allow another add-in address or change the port",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Create appsettings.user.json in the bridge's data folder (the status page shows the exact path), restart the bridge, and add: { \"ScanBridge\": { \"ExtraAllowedOrigins\": [ \"https://scan.yourcompany.com\" ] } }"
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Install silently or remove the bridge (standalone version)",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "For the standalone download, run Scan2PdfBridge.exe --install --quiet to install for the signed-in user without prompts, or --uninstall to remove it. The download also includes install.cmd and uninstall.cmd, which you can double-click, plus PowerShell versions. If PowerShell says running scripts is disabled, use the.cmd files or run powershell -ExecutionPolicy Bypass -File.\\install.ps1."
           }
         }
       ]
@@ -255,12 +303,60 @@
             <li>
               <h3>Scan from a new email</h3>
               <p>Start a new email or reply and click <b>Scan to PDF</b>. Pick your scanner, scan, check the pages, then <b>Attach</b>.</p>
+              <p>Answering an email that asks for a document? Open it and click <b>Scan &amp; reply</b>: scan, then <b>Reply with PDF</b> opens the reply with the file already attached.</p>
               <p>No scanner nearby? Click <b>Phone</b> (Scan with phone), point your phone's camera at the QR code, and photograph each page. There's no app to install, and the pages appear in the panel as you send them.</p>
             </li>
           </ol>
           <p class="note">
             Like Scan 2 PDF? A <a class="inline" href="https://marketplace.microsoft.com/en-us/product/WA200013457?tab=Reviews" target="_blank" rel="noopener">review in Microsoft Marketplace</a> helps other people find it.
           </p>
+        </div>
+      </section>
+
+      <section id="tips" class="section section-tight">
+        <div class="wrap faq-wrap">
+          <div>
+            <h2>Get more done</h2>
+            <p class="side-note">Click a page in the panel to rotate it, black things out or sign it. The rest is under <b>Options</b>, above <b>Attach</b>.</p>
+          </div>
+          <div class="faq">
+            <details>
+              <summary>Make the PDF searchable</summary>
+              <p>Turn on <b>Searchable text</b> under <b>Options</b>. The words on each page are recognized on your computer and added as an invisible layer, so you and the person you send it to can search the PDF and copy text from it. Nothing is uploaded to do this. English text reads best.</p>
+            </details>
+            <details>
+              <summary>Black out Social Security, card and account numbers</summary>
+              <ul>
+                <li>With <b>Check for private details</b> on, Scan 2 PDF looks for Social Security numbers, card numbers, bank account and routing numbers, IBANs, dates of birth, and license or passport numbers before attaching, and offers to black them out.</li>
+                <li>To do it yourself, click a page, choose <b>Black out</b> and drag over anything you want hidden. <b>Find private</b> looks on that page only.</li>
+                <li>Blacked-out parts are removed from the picture and from the searchable text, not just covered. On a page from an existing PDF, that page becomes a picture so the hidden text is really gone.</li>
+              </ul>
+            </details>
+            <details>
+              <summary>Sign a page</summary>
+              <p>Click the page, choose <b>Sign</b> and sign with your mouse, pen or finger. Drag the signature into place and drag its corner to resize it. Your signature is kept on that computer for next time. On the phone, open a page on the review screen and tap <b>Sign</b>. This adds a picture of your signature, not a certified digital signature.</p>
+            </details>
+            <details>
+              <summary>Get a better file name than Scan_2026-…</summary>
+              <p>With <b>Suggest a file name</b> on, Scan 2 PDF reads the first page and suggests a name such as <b>Invoice 10482 - Acme Supply - 2026-12-10</b>. Click <b>Use</b>. If the email has no subject yet, it fills in a matching subject too.</p>
+            </details>
+            <details>
+              <summary>Scan both sides with a one-sided feeder</summary>
+              <p>Choose <b>Feeder, 2-sided by flipping the stack</b> and scan. When the fronts are done, turn the whole stack over without reordering it, put it back in the feeder and click <b>Scan back sides</b>. The pages are put in the right order, and blank backs are removed if <b>Remove blank pages</b> is on.</p>
+            </details>
+            <details>
+              <summary>Scan an ID card or insurance card</summary>
+              <p>Choose <b>ID card, both sides on one page</b>. Put the card on the glass, scan, turn it over in the same spot and click <b>Scan back of card</b>. Both sides go on one Letter page at their real size.</p>
+            </details>
+            <details>
+              <summary>Keep attachments under a size limit</summary>
+              <p>Pick a <b>Size limit</b> under <b>Options</b>. If the file comes out bigger, Scan 2 PDF lowers the quality step by step until it fits, and tells you if it can't.</p>
+            </details>
+            <details>
+              <summary>Save my settings for different jobs</summary>
+              <p>The <b>Preset</b> list at the top has ready-made settings for documents, feeder stacks, receipts, color and ID cards. Choose <b>Save current settings as a preset</b> to keep your own.</p>
+            </details>
+          </div>
         </div>
       </section>
 
@@ -292,14 +388,15 @@
             <details>
               <summary>I can't find the Scan to PDF button in Outlook</summary>
               <ul>
-                <li>The button appears only while you're writing an email: a new message, reply or forward.</li>
+                <li><b>Scan to PDF</b> appears while you're writing an email: a new message, reply or forward. On an email you received, look for <b>Scan &amp; reply</b>.</li>
                 <li>In new Outlook and Outlook on the web, it may be under the <b>Apps</b> button on the message toolbar.</li>
                 <li>Still missing? Check that Scan 2 PDF is listed under <b>My add-ins</b> at <a class="inline" href="https://aka.ms/olksideload" target="_blank" rel="noopener">aka.ms/olksideload</a>.</li>
               </ul>
             </details>
             <details>
               <summary>No scanner is listed</summary>
-              <p>The bridge uses Windows' built-in scanner support (WIA). Make sure the scanner is on and shows up in the Windows Scan app, and install the manufacturer's driver if it doesn't. Then click <b>Retry</b>. If you see "Demo scanner (sample pages)", Windows didn't find a real scanner.</p>
+              <p>The bridge uses Windows' built-in scanner support (WIA), and also finds network all-in-ones that scan without a driver (AirScan, also called eSCL or Mopria); those show as <b>(driverless)</b>. Make sure the scanner is on and on the same network, then click <b>Retry</b>.</p>
+              <p>A network scanner still missing? Under <b>Advanced</b> in the panel, type its IP address (printed on its network settings page) and click <b>Add</b>. Otherwise install the manufacturer's driver so it shows in the Windows Scan app. If you see "Demo scanner (sample pages)", no real scanner was found.</p>
             </details>
             <details>
               <summary>A scan fails with a scanner error</summary>
@@ -311,7 +408,7 @@
             </details>
             <details>
               <summary>The attachment is too large</summary>
-              <p>Use 150 dpi, grayscale, or a lower JPEG quality under <b>Advanced</b> in the panel. The panel warns you before attaching anything over 20 MB.</p>
+              <p>Pick a <b>Size limit</b> under <b>Options</b> and Scan 2 PDF shrinks the file to fit. You can also use 150 dpi, grayscale, or a lower JPEG quality under <b>Advanced</b>.</p>
             </details>
             <details>
               <summary>Can I use it on a Mac?</summary>

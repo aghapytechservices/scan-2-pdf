@@ -104,6 +104,10 @@
       </div>
       <div id="stage" class="ph-stage">
         <canvas id="view"></canvas>
+        <div id="sigBox" class="ph-sigbox" hidden>
+          <img id="sigImg" alt="Your signature" draggable="false" />
+          <span id="sigGrip" class="ph-siggrip" aria-hidden="true"></span>
+        </div>
         <div id="working" class="ph-working" hidden><span></span>Working…</div>
       </div>
 
@@ -114,18 +118,30 @@
           <button type="button" data-look="color" aria-pressed="false">Color</button>
           <button type="button" data-look="original" aria-pressed="false">Original</button>
         </div>
-        <div class="ph-row3">
+        <div class="ph-row4">
           <button id="rotateBtn" type="button" class="ph-tool">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7" /><path d="M20 4v7h-7" /></svg>Rotate
           </button>
           <button id="edgesBtn" type="button" class="ph-tool">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4" /></svg>Edges
           </button>
+          <button id="signBtn" type="button" class="ph-tool">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17c3-6 5-9 6-8s-3 8-1 8 4-6 5-5-1 4 1 4 3-2 4-2M3 21h18" /></svg>Sign
+          </button>
           <button id="retakeBtn" type="button" class="ph-tool">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>Retake
           </button>
         </div>
         <button id="edDone" type="button" class="ph-send">Done</button>
+      </div>
+
+      <div id="placeTools" class="ph-tools" hidden>
+        <p class="ph-hint">Drag your signature into place. Drag the corner dot to resize.</p>
+        <div class="ph-row">
+          <button id="sigRemove" type="button" class="ph-ghost">Remove</button>
+          <button id="sigPlaced" type="button" class="ph-send">Done</button>
+        </div>
+        <button id="sigRedraw" type="button" class="ph-link">Draw a new signature</button>
       </div>
 
       <div id="cropTools" class="ph-tools" hidden>
@@ -136,6 +152,21 @@
         </div>
       </div>
     </section>
+
+    <div id="sigSheet" class="ph-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sigSheetTitle">
+      <div class="ph-sheet-card">
+        <div class="ph-sheet-head">
+          <p id="sigSheetTitle">Sign here</p>
+          <button id="sigPadClear" type="button" class="ph-link">Clear</button>
+        </div>
+        <canvas id="sigPad" class="ph-sigpad"></canvas>
+        <p class="ph-sheet-note">Use your finger. It's kept on this phone for next time.</p>
+        <div class="ph-row">
+          <button id="sigPadCancel" type="button" class="ph-ghost-light">Cancel</button>
+          <button id="sigPadOk" type="button" class="ph-send" disabled>Use signature</button>
+        </div>
+      </div>
+    </div>
 
     <!-- Sending -->
     <main id="sending" class="ph-message" hidden>

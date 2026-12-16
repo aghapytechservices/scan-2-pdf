@@ -58,6 +58,12 @@
       <!-- Scan settings -->
       <section id="settings" class="space-y-2">
         <div id="scanControls" class="space-y-1.5">
+          <div class="flex items-center gap-1.5">
+            <label class="block min-w-0 flex-1" title="Presets: saved scan and attach settings">
+              <span class="sr-only">Preset</span>
+              <select id="preset" class="w-full rounded-md border border-slate-300 bg-slate-50 px-2 py-1 text-xs text-slate-700 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"></select>
+            </label>
+          </div>
           <label class="block">
             <span class="sr-only">Scanner</span>
             <select id="scanner" title="Scanner" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-[13px] focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20 font-medium"></select>
@@ -69,6 +75,8 @@
                 <option value="flatbed">Flatbed (glass)</option>
                 <option value="feeder">Feeder</option>
                 <option value="duplex">Feeder, 2-sided</option>
+                <option value="flip">Feeder, 2-sided by flipping the stack</option>
+                <option value="idcard">ID card, both sides on one page</option>
               </select>
             </label>
             <label class="block" title="Color">
@@ -199,9 +207,44 @@
         </div>
       </section>
 
+      <!-- Options for the file that's attached -->
+      <details id="optionsBox" class="rounded-md bg-slate-50 text-xs ring-1 ring-slate-200">
+        <summary class="flex cursor-pointer select-none items-center gap-1.5 px-2.5 py-1.5 text-slate-600 hover:text-slate-900">
+          <span class="font-semibold text-slate-800">Options</span>
+          <span id="optionsSummary" class="min-w-0 flex-1 truncate text-[11px] text-slate-500"></span>
+          <svg viewBox="0 0 24 24" class="chev h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <div class="space-y-1.5 border-t border-slate-200 px-2.5 pb-2 pt-2 text-slate-700">
+          <label class="flex items-start gap-2"><input id="optOcr" type="checkbox" class="mt-0.5 accent-blue-700" />
+            <span><b class="font-semibold">Searchable text</b><span class="block text-[11px] text-slate-500">Recognize the words so the PDF can be searched and copied from.</span></span></label>
+          <label class="flex items-start gap-2"><input id="optPrivacy" type="checkbox" class="mt-0.5 accent-blue-700" />
+            <span><b class="font-semibold">Check for private details</b><span class="block text-[11px] text-slate-500">Before attaching, look for Social Security, card and account numbers and offer to black them out.</span></span></label>
+          <label class="flex items-start gap-2"><input id="optName" type="checkbox" class="mt-0.5 accent-blue-700" />
+            <span><b class="font-semibold">Suggest a file name</b><span class="block text-[11px] text-slate-500">From the first page, like “Invoice 10482 - Acme - 2026-12-10”.</span></span></label>
+          <label class="flex items-start gap-2"><input id="optBlank" type="checkbox" class="mt-0.5 accent-blue-700" />
+            <span><b class="font-semibold">Remove blank pages</b><span class="block text-[11px] text-slate-500">When scanning from the feeder.</span></span></label>
+          <label class="flex items-center gap-2 pt-0.5"><span class="font-semibold">Size limit</span>
+            <select id="optSize" class="ml-auto rounded border border-slate-300 bg-white px-1.5 py-0.5 text-xs">
+              <option value="0">None</option>
+              <option value="2">2 MB</option>
+              <option value="5">5 MB</option>
+              <option value="10">10 MB</option>
+              <option value="20">20 MB</option>
+            </select></label>
+          <p class="text-[10.5px] leading-snug text-slate-500">Text is recognized on this computer. Pages are never uploaded.</p>
+        </div>
+      </details>
+
       <details class="text-[11px] text-slate-500">
         <summary class="cursor-pointer select-none hover:text-slate-700">Advanced</summary>
         <div class="mt-1.5 space-y-1.5">
+          <div id="netScanBox" class="hidden">
+            <span>Network scanner not listed? Add it by IP address (works without a driver on most network all-in-ones):</span>
+            <div class="mt-0.5 flex gap-1">
+              <input id="netScanAddr" placeholder="192.168.1.40" class="min-w-0 flex-1 rounded border border-slate-300 px-2 py-1" />
+              <button id="netScanAdd" type="button" class="rounded border border-slate-300 bg-white px-2 py-1 font-semibold text-slate-700 hover:border-blue-700 disabled:opacity-50">Add</button>
+            </div>
+          </div>
           <label class="block">
             <span>Scan bridge URL</span>
             <input id="bridgeUrl" class="mt-0.5 w-full rounded border border-slate-300 px-2 py-1" />
@@ -233,6 +276,18 @@
             <span id="fileExt" class="pr-2 text-xs text-slate-500">.pdf</span>
           </label>
         </div>
+        <p id="nameHint" class="hidden flex items-center gap-1.5 rounded-md bg-violet-50 px-2 py-1 text-[11px] text-violet-950 ring-1 ring-violet-200">
+          <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0 text-violet-600" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8zM19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z"/></svg>
+          <span class="min-w-0 flex-1 truncate" id="nameHintText"></span>
+          <button id="nameUse" type="button" class="shrink-0 rounded bg-violet-700 px-1.5 py-0.5 font-semibold text-white hover:bg-violet-800">Use</button>
+          <button id="nameDismiss" type="button" class="shrink-0 px-0.5 text-violet-500 hover:text-violet-900" title="Dismiss">×</button>
+        </p>
+        <div id="replyRow" class="hidden grid grid-cols-[1fr_auto] gap-1.5">
+          <button id="replyBtn" type="button" disabled class="rounded-md bg-emerald-700 px-3 py-2 font-semibold text-white shadow-sm hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40 disabled:cursor-not-allowed disabled:opacity-50">
+            <span id="replyLabel">Reply with PDF</span>
+          </button>
+          <button id="replyAllBtn" type="button" disabled class="rounded-md border border-emerald-700 bg-white px-2.5 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-50">Reply all</button>
+        </div>
         <button id="attachBtn" type="button" disabled
           class="w-full rounded-md bg-emerald-700 px-3 py-2 font-semibold text-white shadow-sm hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40 disabled:cursor-not-allowed disabled:opacity-50">
           <span id="attachLabel">Attach PDF to email</span>
@@ -258,20 +313,60 @@
 
     <!-- Full-size page preview -->
     <div id="preview" class="fixed inset-0 z-50 hidden flex-col bg-slate-900 text-white" role="dialog" aria-modal="true" aria-label="Page preview">
-      <div class="flex items-center gap-1 px-2 py-1.5 text-xs">
+      <div class="flex items-center gap-1 px-2 pt-1.5 text-xs">
         <span id="previewTitle" class="flex-1 font-semibold">Page 1 of 1</span>
-        <button id="previewRotate" type="button" title="Rotate" class="rounded px-2 py-1 hover:bg-white/15">⟳ Rotate</button>
-        <button id="previewDelete" type="button" title="Remove page" class="rounded px-2 py-1 text-red-300 hover:bg-white/15">✕ Remove</button>
-        <button id="previewClose" type="button" title="Close (Esc)" class="rounded px-2 py-1 text-base leading-none hover:bg-white/15">×</button>
+        <button id="previewDelete" type="button" title="Remove page" class="rounded px-2 py-1 text-red-300 hover:bg-white/15">Remove page</button>
+        <button id="previewClose" type="button" title="Done (Esc)" class="rounded bg-white/15 px-2.5 py-1 font-semibold hover:bg-white/25">Done</button>
       </div>
-      <div id="previewStage" class="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden p-2">
-        <img id="previewImg" alt="" class="max-h-full max-w-full bg-white shadow-lg transition-transform duration-150" />
+      <div class="flex gap-1 overflow-x-auto px-2 py-1.5 text-[11px]" role="toolbar" aria-label="Page tools">
+        <button id="previewRotate" type="button" title="Rotate (R)" class="tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>Rotate</button>
+        <button id="toolHide" type="button" title="Black out: drag over what to hide" class="tool" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="1"/></svg>Black out</button>
+        <button id="toolFind" type="button" title="Find private details on this page" class="tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>Find private</button>
+        <button id="toolSign" type="button" title="Add your signature" class="tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 17c3-6 5-9 6-8s-3 8-1 8 4-6 5-5-1 4 1 4 3-2 4-2M3 21h18"/></svg>Sign</button>
+      </div>
+      <div id="previewStage" class="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden p-3">
+        <div id="previewBox" class="relative max-h-full max-w-full">
+          <img id="previewImg" alt="" class="block max-h-[calc(100vh-150px)] max-w-full select-none bg-white shadow-lg" draggable="false" />
+          <div id="markLayer" class="absolute inset-0"></div>
+        </div>
         <button id="previewPrev" type="button" title="Previous page (←)"
           class="absolute left-1 top-1/2 z-10 -translate-y-1/2 rounded-full bg-slate-800/85 px-2.5 py-1.5 text-lg shadow ring-1 ring-white/20 hover:bg-slate-700 disabled:invisible">‹</button>
         <button id="previewNext" type="button" title="Next page (→)"
           class="absolute right-1 top-1/2 z-10 -translate-y-1/2 rounded-full bg-slate-800/85 px-2.5 py-1.5 text-lg shadow ring-1 ring-white/20 hover:bg-slate-700 disabled:invisible">›</button>
       </div>
       <p id="previewInfo" class="px-2 pb-2 text-center text-[11px] text-slate-300"></p>
+    </div>
+
+    <!-- Signature pad -->
+    <div id="sigDialog" class="fixed inset-0 z-[60] hidden place-items-center bg-slate-900/60 p-3" role="dialog" aria-modal="true" aria-labelledby="sigTitle">
+      <div class="w-full max-w-sm rounded-lg bg-white p-3 text-slate-800 shadow-xl">
+        <div class="flex items-baseline justify-between">
+          <p id="sigTitle" class="text-sm font-semibold">Your signature</p>
+          <button id="sigClear" type="button" class="text-xs text-slate-500 hover:text-red-700">Clear</button>
+        </div>
+        <canvas id="sigCanvas" class="mt-2 h-36 w-full rounded-md border border-dashed border-slate-300 bg-slate-50"></canvas>
+        <p class="mt-1 text-[11px] text-slate-500">Sign with your mouse, pen or finger. It's saved on this computer for next time.</p>
+        <div class="mt-2.5 grid grid-cols-2 gap-1.5">
+          <button id="sigCancel" type="button" class="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-semibold hover:border-slate-400">Cancel</button>
+          <button id="sigOk" type="button" disabled class="rounded-md bg-blue-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-800 disabled:opacity-50">Add to page</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Private details found before attaching -->
+    <div id="privDialog" class="fixed inset-0 z-[60] hidden place-items-center bg-slate-900/60 p-3" role="dialog" aria-modal="true" aria-labelledby="privTitle">
+      <div class="w-full max-w-sm rounded-lg bg-white p-3 text-slate-800 shadow-xl">
+        <p id="privTitle" class="text-sm font-semibold">Private details found</p>
+        <ul id="privList" class="mt-1.5 list-disc space-y-0.5 pl-4 text-xs text-slate-700"></ul>
+        <p class="mt-2 text-[11px] text-slate-500">Blacking out removes them from the picture and the text. Nothing was uploaded to check this.</p>
+        <div class="mt-2.5 space-y-1.5">
+          <button id="privHide" type="button" class="w-full rounded-md bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-black">Black them out and attach</button>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="privReview" type="button" class="rounded-md border border-slate-300 px-2 py-1.5 text-xs font-semibold hover:border-blue-700">Review pages</button>
+            <button id="privKeep" type="button" class="rounded-md border border-slate-300 px-2 py-1.5 text-xs font-semibold hover:border-slate-400">Attach as is</button>
+          </div>
+        </div>
+      </div>
     </div>
   </body>
 </html>

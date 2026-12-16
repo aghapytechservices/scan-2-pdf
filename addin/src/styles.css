@@ -20,3 +20,24 @@ body {
 .prose-page main a, .prose-page p a, .prose-page li a { color: #1d4ed8; text-decoration: underline; }
 .prose-page code { background: #e2e8f0; padding: 0 0.3rem; border-radius: 0.25rem; font-size: 0.9em; }
 .prose-page .meta { color: #64748b; font-size: 0.85rem; }
+
+/* Page tools in the full-size preview */
+.tool {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.3rem;
+  border-radius: 0.375rem;
+  padding: 0.3rem 0.55rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  background: rgb(255 255 255 / 0.08);
+}
+.tool:hover { background: rgb(255 255 255 / 0.16); }
+.tool:disabled { opacity: 0.5; cursor: wait; }
+.tool svg { width: 0.95rem; height: 0.95rem; }
+.tool[aria-pressed="true"] { background: #fff; color: #0f172a; }
+
+#optionsBox[open] .chev { transform: rotate(180deg); }
+#optionsBox summary::-webkit-details-marker { display: none; }
+#optionsBox summary { list-style: none; }
