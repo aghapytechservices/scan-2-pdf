@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Scan to PDF in Outlook: Free Scanner Add-in | Scan 2 PDF</title>
-    <meta name="description" content="Scan documents straight into Outlook emails as a PDF or JPEG, from any Windows scanner or your phone&#x27;s camera. Free Outlook scanner add-in. No account." />
+    <meta name="description" content="Scan documents into Outlook emails and replies as searchable PDFs, from any Windows scanner or your phone. Blacks out private numbers before you send. Free, no account." />
     <link rel="canonical" href="https://scan2pdf.aghapyts.com/" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="theme-color" content="#1d4ed8" />
@@ -13,7 +13,7 @@
     <meta property="og:site_name" content="Scan 2 PDF" />
     <meta property="og:url" content="https://scan2pdf.aghapyts.com/" />
     <meta property="og:title" content="Scan to PDF in Outlook: Free Scanner Add-in | Scan 2 PDF" />
-    <meta property="og:description" content="Scan documents straight into Outlook emails as a PDF or JPEG, from any Windows scanner or your phone&#x27;s camera. Free Outlook scanner add-in. No account." />
+    <meta property="og:description" content="Scan documents into Outlook emails and replies as searchable PDFs, from any Windows scanner or your phone. Blacks out private numbers before you send. Free, no account." />
     <meta property="og:image" content="https://scan2pdf.aghapyts.com/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -21,7 +21,7 @@
     <meta property="og:locale" content="en_US" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Scan to PDF in Outlook: Free Scanner Add-in | Scan 2 PDF" />
-    <meta name="twitter:description" content="Scan documents straight into Outlook emails as a PDF or JPEG, from any Windows scanner or your phone&#x27;s camera. Free Outlook scanner add-in. No account." />
+    <meta name="twitter:description" content="Scan documents into Outlook emails and replies as searchable PDFs, from any Windows scanner or your phone. Blacks out private numbers before you send. Free, no account." />
     <meta name="twitter:image" content="https://scan2pdf.aghapyts.com/og-image.png" />
     <script type="application/ld+json">
 {
@@ -57,7 +57,7 @@
       "@id": "https://scan2pdf.aghapyts.com/#app",
       "name": "Scan 2 PDF",
       "alternateName": "Scan 2 PDF for Outlook",
-      "description": "Free Outlook add-in that scans documents from your scanner straight into the email you're writing, as one PDF or as JPEG images.",
+      "description": "Free Outlook add-in that scans documents from your scanner or phone straight into the email or reply you're writing, as a searchable PDF, with private numbers blacked out before you send.",
       "url": "https://scan2pdf.aghapyts.com/",
       "installUrl": "https://marketplace.microsoft.com/en-us/product/WA200013457",
       "image": "https://scan2pdf.aghapyts.com/assets/icon-512.png",
@@ -74,7 +74,14 @@
         "150, 200 or 300 dpi; color, grayscale or black and white",
         "Letter, Legal and A4",
         "Turn JPG/PNG images into a PDF attachment",
-        "Scan with your phone camera: QR code, auto-straighten, end-to-end encrypted"
+        "Scan with your phone camera: QR code, auto-capture, auto-straighten, end-to-end encrypted",
+        "Searchable PDFs with text recognized on your own computer",
+        "Finds and blacks out Social Security, card, bank account and routing numbers and dates of birth",
+        "Sign pages with mouse, pen or finger, on the PC or the phone",
+        "Scan & reply: reply to a received email with the scan attached",
+        "Suggested file name and subject from the page",
+        "Size limit, blank-page removal, 2-sided scanning on one-sided feeders, ID cards on one page, presets",
+        "Driverless network scanners (AirScan / eSCL)"
       ],
       "offers": {
         "@type": "Offer",
@@ -99,7 +106,7 @@
       "@type": "SoftwareApplication",
       "@id": "https://scan2pdf.aghapyts.com/#bridge",
       "name": "Scan 2 PDF Bridge",
-      "description": "Free companion app for the Scan 2 PDF Outlook add-in. Connects the scanner on your Windows PC to Outlook.",
+      "description": "Free companion app for the Scan 2 PDF Outlook add-in. Connects the scanner on your Windows PC, or a network scanner without a driver (AirScan/eSCL), to Outlook.",
       "url": "https://apps.microsoft.com/detail/9NNN9ZTWZ9TZ",
       "installUrl": "https://apps.microsoft.com/detail/9NNN9ZTWZ9TZ",
       "image": "https://scan2pdf.aghapyts.com/assets/icon-512.png",
@@ -135,7 +142,31 @@
           "name": "Which scanners work?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Any scanner or multifunction printer with a Windows (WIA) driver, which covers most office scanners. If it works with the Windows Scan app, it works here."
+            "text": "Any scanner or multifunction printer with a Windows (WIA) driver, which covers most office scanners. If it works with the Windows Scan app, it works here. Many network all-in-ones also work without a driver (AirScan, also called eSCL or Mopria): they're found on your network, or you can add one by its IP address."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can it hide Social Security and account numbers before I send a scan?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. With Check for private details on, it looks for Social Security, card, bank account and routing numbers, IBANs, dates of birth and license or passport numbers before attaching, and offers to black them out. Blacked-out parts are removed from the picture and the text, not just covered. You can also black out anything by dragging over it. The check runs on your computer."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I reply to an email with a scan?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Open the email and click Scan & reply. Scan, then click Reply with PDF or Reply all, and the reply opens with the PDF attached."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are the PDFs searchable?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The words on each page are recognized on your computer and added to the PDF as invisible text, so it can be searched and copied from. English text reads best."
           }
         },
         {
@@ -222,8 +253,9 @@
           <div class="hero-copy">
             <h1>Paper in.<br />Attachment out.<span class="h1-sub">Scan to PDF, right inside Outlook</span></h1>
             <p class="lede">
-              Scan 2 PDF is a free Outlook add-in that puts a Scan button in your email. Scan one page or a whole stack from
-              the feeder, or photograph pages with your phone, and they land in the message you're writing as one tidy PDF.
+              Scan 2 PDF is a free Outlook add-in that puts a Scan button in your email. Scan one page or a whole stack, or
+              photograph pages with your phone. They land in your message as one searchable PDF, with Social Security and
+              account numbers blacked out if you want them gone.
             </p>
             <div class="actions">
               <a href="#get" class="btn">Get the add-in</a>
@@ -236,7 +268,7 @@
               Free and open source. Works in new Outlook, classic Outlook, Outlook on the web and Outlook for Mac.
               Scanner scanning needs Windows 10 or 11; phone scanning works everywhere.
             </p>
-            <p class="review"><span class="review-dot" aria-hidden="true"></span>Now in <a href="https://marketplace.microsoft.com/en-us/product/WA200013457" target="_blank" rel="noopener">Microsoft Marketplace</a> for Outlook, with the bridge in the Microsoft Store.</p>
+            <p class="review"><span class="review-dot" aria-hidden="true"></span><span>New: Scan &amp; reply, searchable PDFs, and black-out for private numbers. Get it in <a href="https://marketplace.microsoft.com/en-us/product/WA200013457" target="_blank" rel="noopener">Microsoft Marketplace</a>.</span></p>
           </div>
 
           <!-- Demo: a page passes under the scan line and becomes an attachment -->
@@ -285,11 +317,11 @@
             </li>
             <li>
               <h3>Add Scan 2 PDF to Outlook</h3>
-              <p>Add it from the manifest file today. Once Microsoft approves it, it'll be in Outlook's add-ins store too.</p>
+              <p>Get it free from <a class="inline" href="https://marketplace.microsoft.com/en-us/product/WA200013457" target="_blank" rel="noopener">Microsoft Marketplace</a>, or search for <b>Scan 2 PDF</b> in Outlook's add-ins.</p>
             </li>
             <li>
-              <h3>Scan from any new email</h3>
-              <p>Click <b>Scan to PDF</b> on the ribbon, scan, check the pages, then <b>Attach</b>.</p>
+              <h3>Scan from any email</h3>
+              <p>Writing? Click <b>Scan to PDF</b>, scan, then <b>Attach</b>. Answering an email that asks for a document? Click <b>Scan &amp; reply</b> and the reply opens with the PDF attached.</p>
             </li>
           </ol>
         </div>
@@ -306,12 +338,13 @@
             </p>
             <ol class="phone-steps">
               <li><b>Show the code.</b> Click <b>Phone</b> in the Scan 2 PDF panel.</li>
-              <li><b>Photograph each page.</b> Your phone finds the edges, squares up the page and lifts the shadows.</li>
+              <li><b>Hold the phone over each page.</b> It snaps the page by itself, squares it up and lifts the shadows.</li>
               <li><b>Attach.</b> Pages appear in Outlook as you send them, ready to go as one PDF.</li>
             </ol>
             <ul class="phone-facts">
               <li>No app to install. It opens in your phone's browser.</li>
               <li>Encrypted on your phone. Only your Outlook panel can open the pages.</li>
+              <li>Sign a page right on the phone with your finger.</li>
               <li>No bridge needed, so it works on a Mac and in Outlook on the web too.</li>
             </ul>
           </div>
@@ -388,6 +421,46 @@
         </div>
       </section>
 
+      <!-- Private details check -->
+      <section id="private" class="section redact-sec">
+        <div class="wrap redact-grid">
+          <figure class="redact-demo" aria-label="Illustration: a scanned form with its Social Security and card numbers blacked out, and the panel listing what it found">
+            <div class="form-sheet" aria-hidden="true">
+              <p class="form-title">New account application</p>
+              <div class="form-row"><span class="k">Name</span><span class="v">Jane Customer</span></div>
+              <div class="form-row"><span class="k">SSN</span><span class="bar"></span></div>
+              <div class="form-row"><span class="k">Date of birth</span><span class="bar short"></span></div>
+              <div class="form-row"><span class="k">Card</span><span class="bar long"></span></div>
+              <div class="form-row"><span class="k">Routing</span><span class="bar"></span></div>
+              <span class="ln w90"></span><span class="ln w70"></span><span class="ln w80"></span>
+            </div>
+            <div class="found-card" aria-hidden="true">
+              <p class="found-title">Private details found</p>
+              <ul>
+                <li>Social Security number</li>
+                <li>Date of birth</li>
+                <li>Card number</li>
+                <li>Routing number</li>
+              </ul>
+              <span class="found-btn">Black them out and attach</span>
+            </div>
+          </figure>
+          <div>
+            <h2>It catches what shouldn't be emailed.</h2>
+            <p class="section-lede">
+              Before a scan is attached, Scan 2 PDF reads it and looks for the numbers that cause trouble in an inbox.
+              One click blacks them out, for real: they're gone from the picture and from the PDF's text, not just covered up.
+            </p>
+            <ul class="phone-facts">
+              <li>Social Security, card, bank account and routing numbers, IBANs, dates of birth, license and passport numbers.</li>
+              <li>Black out anything else by dragging over it, and sign pages with your mouse, pen or finger.</li>
+              <li>The same reading makes every PDF searchable, and suggests a real file name like “Invoice 10482 - Acme Supply”.</li>
+              <li>All of it runs on your computer. Pages are never uploaded to be checked.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
       <!-- Use cases -->
       <section class="section section-tight">
         <div class="wrap uses">
@@ -402,7 +475,9 @@
             <li><b>Signed delivery receipts and work orders</b> sent back to the office or the customer the same day.</li>
             <li><b>Invoices, bills and expense receipts</b> forwarded to accounting as one PDF per batch.</li>
             <li><b>Contracts, applications and signed forms</b> scanned double-sided from the feeder.</li>
-            <li><b>ID, insurance and business cards</b> captured from the glass and attached in seconds.</li>
+            <li><b>ID and insurance cards</b>, front and back on one page at real size.</li>
+            <li><b>Forms with Social Security or bank details</b>, sent with those numbers blacked out.</li>
+            <li><b>“Please send the signed copy”</b> answered with Scan &amp; reply, signature and all.</li>
             <li><b>Handwritten notes, sketches and measurements</b> shared with the team in color.</li>
             <li><b>PDFs and photos you already have</b>, merged into a single attachment in the order you choose.</li>
           </ul>
@@ -416,8 +491,8 @@
             <h2>Your documents stay yours.</h2>
             <p>
               The bridge runs on your own PC and only answers the Scan 2 PDF add-in. Pages go from your scanner into your
-              email draft and nowhere else. Phone photos are encrypted on the phone, and only your Outlook panel can open
-              them. There's no account and no tracking.
+              email draft and nowhere else. Reading the text and blacking out numbers happen on your computer too. Phone
+              photos are encrypted on the phone, and only your Outlook panel can open them. There's no account and no tracking.
             </p>
             <a href="/privacy" class="text-link-light">Read the privacy policy</a>
           </div>
@@ -512,7 +587,19 @@
             </details>
             <details>
               <summary>Which scanners work?</summary>
-              <p>Any scanner or multifunction printer with a Windows (WIA) driver, which covers most office scanners. If it works with the Windows Scan app, it works here.</p>
+              <p>Any scanner or multifunction printer with a Windows (WIA) driver, which covers most office scanners. If it works with the Windows Scan app, it works here. Many network all-in-ones also work without a driver (AirScan, also called eSCL or Mopria): they're found on your network, or you can add one by its IP address.</p>
+            </details>
+            <details>
+              <summary>Can it hide Social Security and account numbers before I send a scan?</summary>
+              <p>Yes. With <b>Check for private details</b> on, it looks for Social Security, card, bank account and routing numbers, IBANs, dates of birth and license or passport numbers before attaching, and offers to black them out. Blacked-out parts are removed from the picture and the text, not just covered. You can also black out anything by dragging over it. The check runs on your computer.</p>
+            </details>
+            <details>
+              <summary>Can I reply to an email with a scan?</summary>
+              <p>Yes. Open the email and click <b>Scan &amp; reply</b>. Scan, then click <b>Reply with PDF</b> or <b>Reply all</b>, and the reply opens with the PDF attached.</p>
+            </details>
+            <details>
+              <summary>Are the PDFs searchable?</summary>
+              <p>Yes. The words on each page are recognized on your computer and added to the PDF as invisible text, so it can be searched and copied from. English text reads best.</p>
             </details>
             <details>
               <summary>Why does Windows say "Windows protected your PC"?</summary>
