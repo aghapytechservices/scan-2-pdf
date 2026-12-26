@@ -77,6 +77,7 @@ const el = {
   toolHide: $<HTMLButtonElement>("toolHide"),
   toolFind: $<HTMLButtonElement>("toolFind"),
   toolSign: $<HTMLButtonElement>("toolSign"),
+  toolCard: $<HTMLButtonElement>("toolCard"),
   sigDialog: $<HTMLDivElement>("sigDialog"),
   sigCanvas: $<HTMLCanvasElement>("sigCanvas"),
   sigClear: $<HTMLButtonElement>("sigClear"),
@@ -750,6 +751,11 @@ function renderPreview() {
   const dpi = p.dpi;
   const dims = dpi ? `${(w / dpi).toFixed(1)} × ${(h / dpi).toFixed(1)} in · ${dpi} dpi` : `${w} × ${h} px`;
   el.previewInfo.textContent = previewInfoNote || dims;
+  el.toolCard.disabled = previewIndex >= pages.length - 1;
+  el.toolCard.title =
+    previewIndex >= pages.length - 1
+      ? "ID card: add the back as the next page first"
+      : "ID card: put this page and the next one on one page, like the front and back of a card";
   el.previewPrev.disabled = previewIndex === 0;
   el.previewNext.disabled = previewIndex === pages.length - 1;
 }
@@ -803,6 +809,44 @@ function describeFindings(found: Finding[]) {
   const counts = new Map<string, number>();
   for (const f of found) counts.set(f.kind, (counts.get(f.kind) ?? 0) + 1);
   return [...counts].map(([k, n]) => (n > 1 ? `${k.toLowerCase()} (${n})` : `a ${k.toLowerCase()}`)).join(", ");
+}
+
+// ---------- ID card from any two pages (phone photos, files, scans) ----------
+async function joinAsCard() {
+  const i = previewIndex;
+  const front = pages[i];
+  const back = pages[i + 1];
+  if (!front || !back) return;
+  setHideTool(false);
+  el.toolCard.disabled = true;
+  setPreviewNote("Putting both sides on one page…");
+  try {
+    // Turned, blacked-out and signed pages are used as shown.
+    const picture = async (p: PageImage) => (needsRender(p) ? (await renderUpright(p)).toDataURL("image/jpeg", 0.92) : p.dataUrl);
+    const dpi = front.dpi && front.dpi === back.dpi && !front.pdf && !back.pdf ? front.dpi : null;
+    const quality = Math.max(80, Number(el.quality.value));
+    const card = await combineCardSides(await picture(front), await picture(back), dpi, quality);
+    const page = await makePage(card.dataUrl, card.dpi, undefined, card);
+    pages.splice(i, 2, page);
+    thumbCache.clear();
+    pagesChanged();
+    const undo = () => {
+      const at = pages.indexOf(page);
+      if (at < 0) return;
+      pages.splice(at, 1, front, back);
+      pagesChanged();
+      setPreviewNote("");
+      showMessage("info", "Put the two pages back.");
+    };
+    showMessage("success", `Pages ${i + 1} and ${i + 2} are now one page, front on top.`, [{ label: "Undo", onClick: undo }]);
+    renderPreview();
+    previewInfoNote = "";
+    el.previewInfo.replaceChildren(document.createTextNode("Both sides are on one page. "), linkButton("Undo", undo));
+    return;
+  } catch (err) {
+    setPreviewNote(`Couldn't combine the pages: ${err instanceof Error ? err.message : String(err)}`);
+    renderPreview();
+  }
 }
 
 // ---------- Signature ----------
@@ -1466,6 +1510,7 @@ Office.onReady((info) => {
   el.toolHide.addEventListener("click", () => setHideTool(markup.tool !== "hide"));
   el.toolFind.addEventListener("click", () => void findOnPage());
   el.toolSign.addEventListener("click", signPage);
+  el.toolCard.addEventListener("click", () => void joinAsCard());
   el.sigClear.addEventListener("click", () => sigPad?.clear());
   el.sigCancel.addEventListener("click", closeSignaturePad);
   el.sigOk.addEventListener("click", acceptSignature);
