@@ -77,29 +77,50 @@ async function findCard(dataUrl: string) {
   return { img, sx: xs[0] / k, sy: ys[0] / k, sw: (xs[1] - xs[0] + 1) / k, sh: (ys[1] - ys[0] + 1) / k };
 }
 
+/** ID-1 card size (driver's licenses, ID, insurance and bank cards), in inches. */
+const CARD_LONG = 3.375;
+const CARD_SHORT = 2.125;
+
 /**
- * Puts the front and back of a card on one Letter page at their real size, front on top.
- * Returns a JPEG data URL sized at the scan resolution.
+ * Puts the front and back of a card on one Letter page, front on top.
+ * Scanner pages (`dpi` known) are cropped to the card and kept at their real size.
+ * Phone photos and files (`dpi` null) are already just the card, so they're used whole and sized like a
+ * standard ID card (3.375 × 2.125 in), or to the page width if they aren't card-shaped.
+ * Returns a JPEG data URL at 300 dpi for phone photos, or at the scan resolution.
  */
-export async function combineCardSides(front: string, back: string, dpi: number, quality: number) {
-  const pageW = Math.round(8.5 * dpi);
-  const pageH = Math.round(11 * dpi);
+export async function combineCardSides(front: string, back: string, dpi: number | null, quality: number) {
+  const outDpi = dpi ?? 300;
+  const pageW = Math.round(8.5 * outDpi);
+  const pageH = Math.round(11 * outDpi);
   const c = document.createElement("canvas");
   c.width = pageW;
   c.height = pageH;
   const ctx = c.getContext("2d")!;
   ctx.fillStyle = "#fff";
   ctx.fillRect(0, 0, pageW, pageH);
-  const margin = dpi * 0.75;
-  const gap = dpi * 0.5;
+  ctx.imageSmoothingQuality = "high";
+  const margin = outDpi * 0.75;
+  const gap = outDpi * 0.5;
+  const maxW = pageW - 2 * margin;
+  const maxH = (pageH - 2 * margin - gap) / 2;
   let y = margin;
   for (const side of [front, back]) {
-    const { img, sx, sy, sw, sh } = await findCard(side);
-    const fit = Math.min(1, (pageW - 2 * margin) / sw, (pageH - 2 * margin - gap) / 2 / sh);
+    const found = dpi ? await findCard(side) : null;
+    const img = found?.img ?? (await loadImage(side));
+    const { sx, sy, sw, sh } = found ?? { sx: 0, sy: 0, sw: img.naturalWidth, sh: img.naturalHeight };
+    let fit: number;
+    if (dpi) fit = Math.min(1, maxW / sw, maxH / sh);
+    else {
+      // Card-shaped (about 1.59:1 either way) → real card size; anything else → as large as fits.
+      const ratio = Math.max(sw, sh) / Math.min(sw, sh);
+      const cardLike = ratio > 1.4 && ratio < 1.8;
+      const target = cardLike ? (sw >= sh ? CARD_LONG : CARD_SHORT) * outDpi : maxW;
+      fit = Math.min(target / sw, maxW / sw, maxH / sh);
+    }
     const dw = sw * fit;
     const dh = sh * fit;
     ctx.drawImage(img, sx, sy, sw, sh, (pageW - dw) / 2, y, dw, dh);
     y += dh + gap;
   }
-  return { dataUrl: c.toDataURL("image/jpeg", Math.min(0.95, Math.max(0.4, quality / 100))), width: pageW, height: pageH };
+  return { dataUrl: c.toDataURL("image/jpeg", Math.min(0.95, Math.max(0.4, quality / 100))), width: pageW, height: pageH, dpi: outDpi };
 }
