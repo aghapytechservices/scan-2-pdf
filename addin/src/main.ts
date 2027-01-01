@@ -10,6 +10,7 @@ import { suggestName, type Suggestion } from "./smartname";
 import { combineCardSides, isBlankPage } from "./pagetools";
 import { createMarkup } from "./markup";
 import { createSignaturePad } from "./sigpad";
+import { MAX_LINK_FILE_BYTES, replyLink } from "./replylink";
 
 const DEFAULT_BRIDGE_URL = "http://127.0.0.1:52801";
 const SETTINGS_KEY = "scan2pdf-settings";
@@ -1117,7 +1118,7 @@ async function scan() {
       if (warning) showMessage("error", `${added} ${warning}`, undo);
       else if (scanned.length === 0 && note) showMessage("info", note);
       else if (note) showMessage("info", note, undo);
-      else showMessage("success", added + (source === "flatbed" ? " Place the next page and scan again, or attach." : ""), undo);
+      else showMessage("success", added + (source === "flatbed" ? " Place the next page and scan again, or " + (readMode ? "reply." : "attach.") : ""), undo);
     };
   } catch (err) {
     if (err instanceof BridgeUnreachableError) {
@@ -1163,17 +1164,30 @@ function addAttachment(base64: string, name: string): Promise<string> {
   });
 }
 
-function openReply(files: { name: string; base64: string }[], all: boolean): Promise<void> {
+/** Outlook can put Base64 files straight into a reply (Mailbox 1.15: Windows, web, new Outlook). */
+const replyTakesBase64 = () => Office.context.requirements.isSetSupported("Mailbox", "1.15");
+
+/**
+ * Opens a reply (or reply all) with the files attached. Where Outlook can't take Base64 files in a reply
+ * (Outlook on Mac), each file goes through a short-lived encrypted link that Outlook fetches instead.
+ */
+async function openReply(files: { name: string; base64: string }[], all: boolean): Promise<void> {
   const item = Office.context.mailbox.item as Office.MessageRead;
-  const data = {
-    htmlBody: "",
-    attachments: files.map((f) => ({ type: "base64", name: f.name, base64file: f.base64 })),
-  } as unknown as Office.ReplyFormData;
-  return new Promise((resolve, reject) => {
-    const done = (r: Office.AsyncResult<void>) => (r.status === Office.AsyncResultStatus.Succeeded ? resolve() : reject(r.error));
-    if (all) item.displayReplyAllFormAsync(data, done);
-    else item.displayReplyFormAsync(data, done);
-  });
+  let attachments: { type: string; name: string; base64file?: string; url?: string }[];
+  if (replyTakesBase64()) attachments = files.map((f) => ({ type: "base64", name: f.name, base64file: f.base64 }));
+  else {
+    attachments = [];
+    for (const f of files) attachments.push({ type: "file", name: f.name, url: await replyLink(f.base64, f.name) });
+  }
+  const data = { htmlBody: "", attachments } as unknown as Office.ReplyFormData;
+  const asyncOpen = all ? item.displayReplyAllFormAsync : item.displayReplyFormAsync;
+  if (typeof asyncOpen === "function")
+    return new Promise((resolve, reject) =>
+      asyncOpen.call(item, data, (r: Office.AsyncResult<void>) => (r.status === Office.AsyncResultStatus.Succeeded ? resolve() : reject(r.error))),
+    );
+  // Before Mailbox 1.9 only the synchronous form exists.
+  if (all) item.displayReplyAllForm(data);
+  else item.displayReplyForm(data);
 }
 
 /** Steps tried, in order, until the file fits the size limit. */
@@ -1269,19 +1283,16 @@ async function checkPrivate(): Promise<boolean> {
 
 async function deliver(all = false) {
   if (!pages.length) return;
-  if (readMode && !Office.context.requirements.isSetSupported("Mailbox", "1.15")) {
-    showMessage(
-      "error",
-      "This version of Outlook can't add files to a reply from here. Click Reply, then open Scan 2 PDF in the reply to scan and attach.",
-    );
-    return;
-  }
   busy = true;
   refreshButtons();
   clearMessage();
   const base = baseFileName(el.fileName.value);
   const format = getFormat();
-  const limit = Number(el.optSize.value) * 1024 * 1024;
+  // Replies through a link (Outlook on Mac) can carry up to 4 MB per file.
+  const viaLink = readMode && !replyTakesBase64();
+  const chosen = Number(el.optSize.value) * 1024 * 1024;
+  const limit = viaLink ? Math.min(chosen || Infinity, MAX_LINK_FILE_BYTES) : chosen;
+  const limitLabel = limit === chosen ? `${el.optSize.value} MB` : "4 MB, the most a reply on this Outlook can take";
   const quality = Number(el.quality.value);
 
   try {
@@ -1296,7 +1307,7 @@ async function deliver(all = false) {
     for (; step < steps.length; step++) {
       const q = steps[step].quality || quality;
       const scale = steps[step].scale;
-      if (step > 0) showMessage("info", `Making the file smaller to fit ${el.optSize.value} MB…`);
+      if (step > 0) showMessage("info", `Making the file smaller to fit ${limitLabel.split(",")[0]}…`);
       if (format === "pdf") {
         if (step === 0) showMessage("info", "Creating PDF…");
         const { base64, size } = await buildPdfBase64(pages, base, { quality: q, scale, textLayer: el.optOcr.checked && haveText });
@@ -1319,7 +1330,7 @@ async function deliver(all = false) {
     if (limit && total > limit) {
       showMessage(
         "error",
-        `Even at the lowest quality the ${format === "pdf" ? "PDF" : "images"} come to ${formatSize(total)}, over the ${el.optSize.value} MB limit. Split the pages into two emails, or raise the limit in Options.`,
+        `Even at the lowest quality the ${format === "pdf" ? "PDF" : "images"} come to ${formatSize(total)}, over the ${limitLabel} limit. ${viaLink ? "Send fewer pages per reply, or use grayscale or a lower resolution." : "Split the pages into two emails, or raise the limit in Options."}`,
       );
       return;
     }
@@ -1342,7 +1353,7 @@ async function deliver(all = false) {
       }
       const extras = [
         format === "pdf" && el.optOcr.checked && haveText && "searchable",
-        shrunk && `made smaller to fit ${el.optSize.value} MB`,
+        shrunk && `made smaller to fit ${limitLabel.split(",")[0]}`,
       ].filter(Boolean) as string[];
       if (extras.length) extras[0] = extras[0][0].toUpperCase() + extras[0].slice(1);
       showMessage(
